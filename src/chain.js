@@ -170,10 +170,15 @@ export function createChain(rpc, resolverAddress) {
       preflightCommitment: commitment,
     });
     notify("Transaction submitted. Waiting for confirmation.", signature);
-    const result = await connection.confirmTransaction(
-      { signature, ...block },
-      commitment,
-    );
+    let result;
+    try {
+      result = await connection.confirmTransaction(
+        { signature, ...block },
+        commitment,
+      );
+    } catch {
+      throw new Error("Confirmation is still unknown. Check the transaction before retrying.");
+    }
     if (result.value.err)
       throw new Error(
         "The transaction failed on Solana. Check the receipt before retrying.",

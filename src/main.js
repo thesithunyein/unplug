@@ -239,6 +239,8 @@ async function processTransaction(action, node) {
   if (pending) return;
   pending = true;
   renderList();
+  el.amount.disabled = true;
+  el.order.querySelector("fieldset").disabled = true;
   el["order-button"].disabled = true;
   el["settle-button"].disabled = true;
   el.reload.disabled = true;
@@ -256,6 +258,8 @@ async function processTransaction(action, node) {
   } finally {
     pending = false;
     renderList();
+    el.amount.disabled = false;
+    el.order.querySelector("fieldset").disabled = false;
     el["order-button"].disabled = false;
     el["settle-button"].disabled = false;
     el.reload.disabled = loading;
