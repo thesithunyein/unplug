@@ -2,9 +2,13 @@
 
 Unplug lets SOL traders buy a binary price outcome and claim a payout even if the market creator goes offline. A market commits to a SOL/USD strike and observation time. An independent caller can submit a verified Pyth update after that time. The resolver derives the result and signs the resolution transaction to PREDICT.
 
+The app connects to the [Unplug resolver on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) by default. The first [PREDICT market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) was [created and seeded through the resolver](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet).
+
+An isolated trader confirmed both a [No swap](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) and a [Yes swap](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) using test mUSDC. Oracle settlement and winning-share redemption still need a signed historical report and a verified transaction run.
+
 ## Run the app
 
-Use Node 24. Copy `.env.example` to `.env.local`, then run `npm ci` and `npm run dev`. Set `VITE_RESOLVER_PROGRAM` to an Unplug program deployed on devnet. With the address omitted, the app shows that trading is unavailable. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.
+Use Node 24. Run `npm ci` and `npm run dev`. Copy `.env.example` to `.env.local` if you want to override the default RPC or program. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.
 
 ```sh
 npm ci

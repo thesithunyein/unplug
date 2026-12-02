@@ -458,6 +458,10 @@ dialog::backdrop {
     margin-left: 0;
     gap: 8px;
   }
+  .wallet-area .button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
   .workspace {
     grid-template-columns: 1fr;
   }

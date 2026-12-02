@@ -511,7 +511,9 @@ setInterval(() => {
 }, 1000);
 
 const config = window.UNPLUG_CONFIG ?? {};
-const resolver = config.resolver ?? import.meta.env.VITE_RESOLVER_PROGRAM;
+const resolver =
+  config.resolver ?? import.meta.env.VITE_RESOLVER_PROGRAM ??
+  "H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG";
 if (!resolver)
   notices("Trading unavailable", "No Unplug market deployment is configured.");
 else {
