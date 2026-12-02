@@ -517,7 +517,7 @@ async function refreshReference() {
     const update = await loadReferencePrice();
     const age = now() - update.published;
     if (age < -5 || age > 180) throw new Error("Price data is stale.");
-    el["reference-value"].textContent = priceAt(update.price, update.exponent);
+    el["reference-value"].textContent = priceAt(update.price, update.exponent, 2);
     el["reference-time"].textContent =
       `Updated ${new Date(update.published * 1000).toLocaleTimeString()}`;
   } catch {

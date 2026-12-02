@@ -18,10 +18,10 @@ export function units(raw) {
   return `${(value / scale).toLocaleString("en-US")}.${fraction.padEnd(2, "0")}`;
 }
 
-export function priceAt(value, exponent) {
+export function priceAt(value, exponent, maximumFractionDigits = 8) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: 8,
+    maximumFractionDigits,
   }).format(Number(value) * 10 ** exponent);
 }
