@@ -96,22 +96,22 @@
                 <p id="observation"></p>
               </div>
             </div>
-            <dl class="terms">
-              <div>
-                <dt>Price source</dt>
-                <dd>Pyth SOL/USD</dd>
-              </div>
-              <div>
-                <dt>Trading closes</dt>
-                <dd id="cutoff"></dd>
-              </div>
-              <div>
-                <dt>Price observed</dt>
-                <dd id="observed"></dd>
-              </div>
-            </dl>
             <details>
               <summary>Market rule</summary>
+              <dl class="terms">
+                <div>
+                  <dt>Price source</dt>
+                  <dd>Pyth SOL/USD</dd>
+                </div>
+                <div>
+                  <dt>Trading closes</dt>
+                  <dd id="cutoff"></dd>
+                </div>
+                <div>
+                  <dt>Price observed</dt>
+                  <dd id="observed"></dd>
+                </div>
+              </dl>
               <p id="market-rule"></p>
               <a id="market-explorer" target="_blank" rel="noopener noreferrer"
                 >View market account ↗</a
@@ -311,6 +311,13 @@
       </form>
       <p id="wallet-status" role="status">Choose a Solana wallet.</p>
       <div id="wallet-options"></div>
+      <a
+        class="wallet-funds"
+        href="https://pm-amm-devnet.vercel.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Get test mUSDC from PREDICT ↗</a
+      >
     </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -8,6 +8,8 @@ An isolated trader confirmed both a [No swap](https://explorer.solana.com/tx/5Xz
 
 The [SOL reference panel](https://thesithunyein.github.io/unplug/) reads the [sponsored Pyth account on Solana mainnet](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE). It shows a current reference independently from the historical update that determines a devnet market payout. The Solana mark identifies the underlying asset and is reproduced unaltered from the [official Solana repository](https://github.com/solana-labs/solana/blob/master/docs/static/img/logo.svg). See the [Solana brand guidelines](https://solana.com/branding).
 
+The subsequent [SOL $73 market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) recorded real [Yes](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) and [No](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) trades. The [SOL $73.50 market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) provides a longer test trading window.
+
 ## Run the app
 
 Use Node 24. Run `npm ci` and `npm run dev`. Copy `.env.example` to `.env.local` if you want to override the default RPC or program. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.

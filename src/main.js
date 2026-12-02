@@ -99,7 +99,7 @@ function renderMarket() {
   lastStatus = status(market);
   el["market-status"].textContent = lastStatus;
   el.question.textContent = question(market);
-  el.observation.textContent = localTime(market.observation);
+  el.observation.textContent = `Price observed ${localTime(market.observation)}`;
   el.cutoff.textContent = localTime(market.cutoff);
   el.observed.textContent = new Date(market.observation * 1000)
     .toISOString()

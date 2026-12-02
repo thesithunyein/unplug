@@ -511,6 +511,16 @@ dialog::backdrop {
   gap: 8px;
   margin-top: 10px;
 }
+.wallet-funds {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.market-summary .terms {
+  margin-top: 0;
+}
 @media (max-width: 760px) {
   .frame {
     width: calc(100% - 34px);
