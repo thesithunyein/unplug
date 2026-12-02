@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta
+      name="description"
+      content="Trade SOL price outcomes with a published settlement rule."
+    />
+    <title>Unplug · SOL price markets</title>
+    <link rel="icon" href="/unplug.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="frame top-inner">
+        <a href="#markets" class="brand"
+          ><img src="/unplug.svg" alt="" width="34" height="34" />unplug</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#markets" aria-current="page">Markets</a
+          ><a href="#positions">Positions</a>
+        </nav>
+        <div class="wallet-area">
+          <span class="network" aria-label="Solana devnet">Devnet</span
+          ><button id="wallet" class="button primary">Connect wallet</button>
+        </div>
+      </div>
+    </header>
+    <main class="frame" id="main">
+      <div id="markets">
+        <div class="page-head">
+          <div>
+            <h1>SOL price markets</h1>
+            <p>Claim even if the creator goes offline.</p>
+          </div>
+          <button id="reload" class="button quiet" hidden>Refresh</button>
+        </div>
+        <div
+          id="market-list"
+          class="market-list"
+          aria-label="Markets"
+          hidden
+        ></div>
+        <section id="market-notice" class="panel empty" aria-live="polite">
+          <svg
+            class="proof-icon"
+            width="44"
+            height="44"
+            viewBox="0 0 44 44"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x="1" y="1" width="42" height="42" rx="12" fill="#e7f0e9" />
+            <path
+              d="M12 29h7V17h6m3 0h4v-5m0 16h-5v5"
+              stroke="#145b45"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h2 id="notice-title">Loading markets</h2>
+          <p id="notice-text">Checking Solana devnet.</p>
+        </section>
+        <section id="workspace" class="workspace" hidden>
+          <section class="panel market-summary" aria-labelledby="question">
+            <div class="market-heading">
+              <div>
+                <p id="market-status" class="status"></p>
+                <h2 id="question"></h2>
+                <p id="observation"></p>
+              </div>
+            </div>
+            <dl class="terms">
+              <div>
+                <dt>Price source</dt>
+                <dd>Pyth SOL/USD</dd>
+              </div>
+              <div>
+                <dt>Trading closes</dt>
+                <dd id="cutoff"></dd>
+              </div>
+              <div>
+                <dt>Price observed</dt>
+                <dd id="observed"></dd>
+              </div>
+            </dl>
+            <details>
+              <summary>Market rule</summary>
+              <p id="market-rule"></p>
+              <a id="market-explorer" target="_blank" rel="noopener noreferrer"
+                >View market account ↗</a
+              >
+            </details>
+          </section>
+          <section class="panel ticket" aria-labelledby="ticket-title">
+            <h2 id="ticket-title">Place order</h2>
+            <form id="order">
+              <fieldset class="outcomes">
+                <legend class="sr-only">Outcome</legend>
+                <label
+                  ><input type="radio" name="side" value="yes" checked /><span
+                    >Yes <small>At or above</small></span
+                  ></label
+                ><label
+                  ><input type="radio" name="side" value="no" /><span
+                    >No <small>Below</small></span
+                  ></label
+                >
+              </fieldset>
+              <label class="field-label" for="amount">Amount</label>
+              <div class="amount-field">
+                <input
+                  id="amount"
+                  name="amount"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0.00"
+                  required
+                /><span>mUSDC</span>
+              </div>
+              <dl id="quote" class="quote" hidden>
+                <div>
+                  <dt>Total cost</dt>
+                  <dd id="total"></dd>
+                </div>
+                <div>
+                  <dt>Included fee</dt>
+                  <dd id="fee"></dd>
+                </div>
+                <div>
+                  <dt>Minimum shares</dt>
+                  <dd id="minimum"></dd>
+                </div>
+                <div>
+                  <dt>Estimated gross payout</dt>
+                  <dd id="payout"></dd>
+                </div>
+              </dl>
+              <button
+                id="order-button"
+                class="button primary full"
+                type="submit"
+              >
+                Review order
+              </button>
+              <p id="trade-status" class="feedback" role="status"></p>
+              <a
+                id="trade-receipt"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+                >View trade ↗</a
+              >
+            </form>
+            <p id="trade-closed" hidden>Trading is closed for this market.</p>
+          </section>
+          <section class="panel receipt" aria-labelledby="receipt-title">
+            <div class="receipt-title">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 28 28"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7 6h14v16l-3-2-4 2-4-2-3 2V6Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M10 11h8m-8 4h5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <h2 id="receipt-title">Settlement receipt</h2>
+            </div>
+            <dl class="proof">
+              <div>
+                <dt>Strike</dt>
+                <dd id="proof-strike"></dd>
+              </div>
+              <div>
+                <dt>Verified price</dt>
+                <dd id="proof-price"></dd>
+              </div>
+              <div>
+                <dt>Result</dt>
+                <dd id="proof-result"></dd>
+              </div>
+            </dl>
+            <p id="proof-status" class="feedback" role="status"></p>
+            <a id="proof-link" target="_blank" rel="noopener noreferrer" hidden
+              >View settlement transaction ↗</a
+            >
+            <form id="settle" hidden>
+              <details>
+                <summary>Submit a verified price update</summary>
+                <label class="field-label" for="price-account"
+                  >Pyth price update account</label
+                ><input
+                  id="price-account"
+                  name="price-account"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                /><button
+                  id="settle-button"
+                  class="button secondary"
+                  type="submit"
+                >
+                  Settle market
+                </button>
+              </details>
+            </form>
+          </section>
+        </section>
+      </div>
+      <section id="positions" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Positions</h1>
+            <p>View your outcome shares and claim settled payouts.</p>
+          </div>
+          <button id="position-refresh" class="button quiet" hidden>
+            Refresh
+          </button>
+        </div>
+        <div id="positions-panel" class="panel empty">
+          <h2 id="positions-title">Connect your wallet</h2>
+          <p id="positions-status" role="status">
+            Your shares and claimable payouts appear here.
+          </p>
+          <div id="positions-list"></div>
+          <a id="claim-receipt" target="_blank" rel="noopener noreferrer" hidden
+            >View claim ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="frame">
+      <span>Unplug</span><span>Devnet · Test mUSDC</span>
+    </footer>
+    <dialog id="wallet-dialog" aria-labelledby="wallet-title">
+      <form method="dialog" class="dialog-top">
+        <h2 id="wallet-title">Connect wallet</h2>
+        <button aria-label="Close dialog" class="button quiet" value="cancel">
+          Close
+        </button>
+      </form>
+      <p id="wallet-status" role="status">Choose a Solana wallet.</p>
+      <div id="wallet-options"></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

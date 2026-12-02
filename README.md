@@ -1,0 +1,49 @@
+# Unplug
+
+Unplug lets SOL traders buy a binary price outcome and claim a payout even if the market creator goes offline. A market commits to a SOL/USD strike and observation time. An independent caller can submit a verified Pyth update after that time. The resolver derives the result and signs the resolution transaction to PREDICT.
+
+## Run the app
+
+Use Node 24. Copy `.env.example` to `.env.local`, then run `npm ci` and `npm run dev`. Set `VITE_RESOLVER_PROGRAM` to an Unplug program deployed on devnet. With the address omitted, the app shows that trading is unavailable. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+The app discovers rule accounts from the configured resolver and checks that each rule matches the related PREDICT market, authority and collateral mint. It shows the swap estimate and minimum output before the wallet prompt, reads outcome token balances directly, then links to confirmed transactions. The production frontend uses no practice wallet, generated prices, or simulated receipts.
+
+## Build the settlement program
+
+```sh
+cargo test --manifest-path resolver/Cargo.toml --locked
+cd resolver
+cargo build-sbf -- --locked
+solana program deploy --url devnet target/deploy/unplug_resolver.so
+```
+
+The program is devnet-only by design. It creates a PREDICT binary market through a program-derived authority, and the rule account records the strike in USD micro-units, trading cutoff, observation timestamp and maximum delay. Only the rule and authority PDAs for that market can settle it. The resolver checks the Pyth Receiver account owner, discriminator, full verification, fixed SOL/USD feed, and the price update’s current and previous publication timestamps. It uses integer arithmetic for the strike comparison and writes the result and price in the same transaction as PREDICT settlement.
+
+## Reproduce one market
+
+Use disposable devnet wallets outside the repository. Fund the creator and trader with devnet SOL and the [PREDICT mUSDC faucet](https://predict-pm-amm.dev/hackathon.md). Supply a cutoff at least 315 seconds in the future and an observation time after cutoff. The second wallet used for settlement needs test SOL and can be unrelated to the creator.
+
+```sh
+node ops/devnet.cjs create /path/to/builder-keypair.json PROGRAM_ID 100.00 CUTOFF_UNIX OBSERVATION_UNIX 20
+node ops/devnet.cjs buy /path/to/trader-keypair.json MARKET_ADDRESS yes 1
+# After the observation time, from a different wallet:
+node ops/devnet.cjs settle /path/to/other-keypair.json PROGRAM_ID MARKET_ADDRESS
+# If the trader holds the winning side:
+node ops/devnet.cjs claim /path/to/trader-keypair.json MARKET_ADDRESS
+```
+
+You can also submit an existing fully verified Pyth update account from the market receipt panel. A missing qualifying update leaves the market pending. The PREDICT binary market path has no buyer refund in this implementation. The resolver upgrade authority is another trust dependency until it is removed or explicitly governed. Complete a devnet proof and review the settlement failure path before considering a real-money deployment.
+
+## Project dependencies
+
+- [PREDICT devnet kit](https://predict-pm-amm.dev/hackathon.md) and [program reference](https://github.com/sparkfun-labs/pm-amm/blob/main/doc/api-reference.md)
+- [Pyth price updates on Solana](https://docs.pyth.network/pro/use-prices-on-blockchain/solana) and [Pyth Core update schema](https://github.com/solana-foundation/surfpool/blob/main/crates/core/src/scenarios/protocols/pyth/v2/idl.json)
+- [Solana PDA signing](https://solana.com/developers/docs/core/cpi/cpi-with-pda)
+
+The PREDICT quote helper in `src/predict-quotes.ts` is from the PREDICT developer kit. Its upstream MIT notice is in `THIRD_PARTY_LICENSE.txt`.

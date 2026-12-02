@@ -1,0 +1,531 @@
+import { Buffer } from "buffer";
+import { parseAmount, priceAt, units } from "./amounts.js";
+
+globalThis.Buffer ??= Buffer;
+const byId = (id) => document.getElementById(id);
+const el = Object.fromEntries(
+  [...document.querySelectorAll("[id]")].map((node) => [node.id, node]),
+);
+const address = (key) => key.toString();
+const short = (key) => `${address(key).slice(0, 4)}…${address(key).slice(-4)}`;
+const localTime = (seconds) =>
+  new Date(seconds * 1000).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZoneName: "short",
+  });
+const now = () => Math.floor(Date.now() / 1000);
+const sideLabel = (side) => (side === "yes" ? "Yes" : "No");
+const question = (market) =>
+  `Will SOL be at or above ${priceAt(market.strike, -6)}?`;
+const status = (market) =>
+  market.winner
+    ? "Settled"
+    : now() < market.cutoff
+      ? "Open"
+      : now() < market.observation
+        ? "Trading closed"
+        : "Waiting for verified price";
+const txUrl = (signature) =>
+  `https://explorer.solana.com/tx/${encodeURIComponent(signature)}?cluster=devnet`;
+const accountUrl = (key) =>
+  `https://explorer.solana.com/address/${encodeURIComponent(address(key))}?cluster=devnet`;
+let chain;
+let wallet;
+let removeWalletListeners = () => {};
+let markets = [];
+let market;
+let quote;
+let reviewRequest = 0;
+let positionsRequest = 0;
+let pending = false;
+let loading = false;
+let lastStatus;
+
+function feedback(node, message, error = false) {
+  node.textContent = message;
+  node.toggleAttribute("data-error", error);
+}
+
+function link(node, signature) {
+  node.hidden = !signature;
+  if (signature) node.href = txUrl(signature);
+  else node.removeAttribute("href");
+}
+
+function notices(title, message) {
+  el["market-notice"].hidden = false;
+  el["notice-title"].textContent = title;
+  el["notice-text"].textContent = message;
+}
+
+function invalidateQuote() {
+  reviewRequest++;
+  quote = null;
+  el.quote.hidden = true;
+  el["order-button"].textContent = "Review order";
+  el["order-button"].disabled = pending;
+}
+
+function renderList() {
+  el["market-list"].hidden = markets.length <= 1;
+  el["market-list"].replaceChildren(
+    ...markets.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button secondary";
+      button.textContent = `${priceAt(item.strike, -6)} · ${status(item)}`;
+      button.setAttribute("aria-pressed", String(item.id === market?.id));
+      button.disabled = pending;
+      button.addEventListener("click", () => selectMarket(item));
+      return button;
+    }),
+  );
+}
+
+function renderMarket() {
+  el.workspace.hidden = !market;
+  if (!market) return;
+  lastStatus = status(market);
+  el["market-status"].textContent = lastStatus;
+  el.question.textContent = question(market);
+  el.observation.textContent = localTime(market.observation);
+  el.cutoff.textContent = localTime(market.cutoff);
+  el.observed.textContent = new Date(market.observation * 1000)
+    .toISOString()
+    .replace("T", " ")
+    .replace(".000Z", " UTC");
+  el["market-rule"].textContent =
+    `Yes pays 1 mUSDC per winning share if the first eligible Pyth update at or after the observation time is at or above ${priceAt(market.strike, -6)}. Below that price, No pays. The update must be published within ${market.delay} seconds. Without it, the market stays pending.`;
+  el["market-explorer"].href = accountUrl(market.market);
+  el.order.hidden = lastStatus !== "Open";
+  el["trade-closed"].hidden = !el.order.hidden;
+  el["proof-strike"].textContent = priceAt(market.strike, -6);
+  el["proof-price"].textContent = market.winner
+    ? priceAt(market.price, market.exponent)
+    : "Pending";
+  el["proof-result"].textContent = market.winner
+    ? sideLabel(market.winner)
+    : "Pending";
+  el.settle.hidden = Boolean(market.winner) || now() < market.observation;
+  el["settle-button"].disabled = pending;
+  el["order-button"].disabled = pending;
+  feedback(
+    el["proof-status"],
+    market.winner
+      ? `Pyth update published ${localTime(market.published)}.`
+      : "The market settles when an eligible verified update is submitted.",
+  );
+}
+
+function selectMarket(item, clear = true) {
+  market = item;
+  if (clear) {
+    invalidateQuote();
+    feedback(el["trade-status"], "");
+    link(el["trade-receipt"], null);
+    el["price-account"].value = "";
+  }
+  link(el["proof-link"], null);
+  renderList();
+  renderMarket();
+  if (item?.winner)
+    chain
+      .settlementReceipt(item)
+      .then((signature) => {
+        if (market?.id === item.id) link(el["proof-link"], signature);
+      })
+      .catch(() => {});
+}
+
+async function load({ keepFeedback = false } = {}) {
+  if (!chain || loading) return;
+  loading = true;
+  el.reload.disabled = true;
+  if (!market) notices("Loading markets", "Checking Solana devnet.");
+  try {
+    markets = await chain.loadMarkets();
+    el["market-notice"].hidden = markets.length > 0;
+    if (!markets.length)
+      notices("No markets yet", "Check back after a SOL market opens.");
+    selectMarket(
+      markets.find((item) => item.id === market?.id) ?? markets[0],
+      !keepFeedback,
+    );
+    if (!el.positions.hidden) await loadPositions();
+  } catch (error) {
+    if (!market)
+      notices(
+        "Couldn’t load markets",
+        error.message || "Try again in a moment.",
+      );
+    else
+      feedback(
+        el["trade-status"],
+        "Couldn’t refresh markets. Try again.",
+        true,
+      );
+  } finally {
+    loading = false;
+    el.reload.disabled = pending;
+  }
+}
+
+function notifyTrade(message, signature) {
+  feedback(el["trade-status"], message);
+  if (signature) link(el["trade-receipt"], signature);
+}
+
+async function handleOrder(event) {
+  event.preventDefault();
+  if (!chain || !market || pending) return;
+  const item = market;
+  const data = new FormData(el.order);
+  const side = data.get("side");
+  let amount;
+  try {
+    amount = parseAmount(String(data.get("amount")));
+  } catch (error) {
+    feedback(el["trade-status"], error.message, true);
+    return;
+  }
+  if (
+    quote?.marketId === item.id &&
+    quote.side === side &&
+    quote.amount === amount &&
+    quote.expires > now()
+  ) {
+    if (!wallet) {
+      showWallet();
+      return;
+    }
+    await processTransaction(async () => {
+      const signature = await chain.buy(item, quote, wallet, notifyTrade);
+      notifyTrade("Trade confirmed.", signature);
+      invalidateQuote();
+    }, el["trade-status"]);
+    return;
+  }
+  invalidateQuote();
+  const request = reviewRequest;
+  notifyTrade("Getting quote…");
+  try {
+    const response = await chain.review(item, side, amount);
+    if (request !== reviewRequest || market?.id !== item.id) return;
+    quote = response;
+    el.total.textContent = `${units(amount)} mUSDC`;
+    el.fee.textContent = `${units(quote.fee)} mUSDC`;
+    el.minimum.textContent = `${units(quote.minimum)} shares`;
+    el.payout.textContent = `${units(quote.payout)} mUSDC`;
+    el.quote.hidden = false;
+    el["order-button"].textContent = wallet
+      ? "Confirm in wallet"
+      : "Connect wallet to trade";
+    feedback(el["trade-status"], "Solana network fees are separate.");
+  } catch (error) {
+    if (request === reviewRequest)
+      feedback(
+        el["trade-status"],
+        error.message || "Couldn’t load a quote. Try again.",
+        true,
+      );
+  }
+}
+
+async function processTransaction(action, node) {
+  if (pending) return;
+  pending = true;
+  renderList();
+  el["order-button"].disabled = true;
+  el["settle-button"].disabled = true;
+  el.reload.disabled = true;
+  el.wallet.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    feedback(
+      node,
+      error.code === 4001
+        ? "Wallet request rejected."
+        : error.message || "Couldn’t submit the transaction.",
+      true,
+    );
+  } finally {
+    pending = false;
+    renderList();
+    el["order-button"].disabled = false;
+    el["settle-button"].disabled = false;
+    el.reload.disabled = loading;
+    el.wallet.disabled = false;
+  }
+}
+
+async function loadPositions() {
+  const owner = wallet?.publicKey?.toString();
+  const request = ++positionsRequest;
+  el["positions-list"].replaceChildren();
+  el["position-refresh"].hidden = !wallet;
+  if (!wallet || !chain) {
+    el["positions-title"].textContent = wallet
+      ? "Markets unavailable"
+      : "Connect your wallet";
+    feedback(
+      el["positions-status"],
+      wallet
+        ? "The market connection is unavailable."
+        : "Your shares and claimable payouts appear here.",
+    );
+    return;
+  }
+  el["positions-title"].textContent = "Your shares";
+  feedback(el["positions-status"], "Loading positions…");
+  try {
+    const items = await chain.positions(wallet, markets);
+    if (request !== positionsRequest || owner !== wallet?.publicKey?.toString())
+      return;
+    feedback(
+      el["positions-status"],
+      items.length ? "" : "No outcome shares in this wallet.",
+    );
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "position";
+      const content = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = question(item.market);
+      const meta = document.createElement("p");
+      meta.textContent = `${sideLabel(item.side)} · ${units(item.amount)} shares · ${status(item.market)}`;
+      content.append(heading, meta);
+      const action = document.createElement("button");
+      action.type = "button";
+      const claimable = item.market.winner === item.side;
+      action.className = `button ${claimable ? "primary" : "quiet"}`;
+      action.textContent = claimable ? "Claim payout" : "View market";
+      action.addEventListener("click", async () => {
+        if (!claimable) {
+          selectMarket(item.market);
+          location.hash = "#markets";
+          return;
+        }
+        if (pending || owner !== wallet?.publicKey?.toString()) return;
+        action.disabled = true;
+        await processTransaction(async () => {
+          const signature = await chain.claim(
+            item.market,
+            wallet,
+            (message, sig) => {
+              feedback(el["positions-status"], message);
+              if (sig) link(el["claim-receipt"], sig);
+            },
+          );
+          link(el["claim-receipt"], signature);
+          await loadPositions();
+          feedback(el["positions-status"], "Payout claimed.");
+        }, el["positions-status"]);
+        action.disabled = false;
+      });
+      row.append(content, action);
+      el["positions-list"].append(row);
+    }
+  } catch (error) {
+    if (request === positionsRequest)
+      feedback(
+        el["positions-status"],
+        error.message || "Couldn’t load positions. Try again.",
+        true,
+      );
+  }
+}
+
+function updateWallet() {
+  el.wallet.textContent = wallet?.publicKey
+    ? short(wallet.publicKey)
+    : "Connect wallet";
+  if (quote && now() < quote.expires)
+    el["order-button"].textContent = wallet
+      ? "Confirm in wallet"
+      : "Connect wallet to trade";
+  if (!el.positions.hidden) void loadPositions();
+}
+
+function showWallet() {
+  const choices = el["wallet-options"];
+  choices.replaceChildren();
+  if (wallet) {
+    feedback(el["wallet-status"], address(wallet.publicKey));
+    const disconnect = document.createElement("button");
+    disconnect.className = "button secondary";
+    disconnect.textContent = "Disconnect";
+    disconnect.addEventListener("click", async () => {
+      try {
+        await wallet.disconnect();
+      } catch {
+        feedback(
+          el["wallet-status"],
+          "Couldn’t disconnect from the wallet.",
+          true,
+        );
+        return;
+      }
+      removeWalletListeners();
+      wallet = null;
+      updateWallet();
+      el["wallet-dialog"].close();
+    });
+    choices.append(disconnect);
+  } else {
+    feedback(el["wallet-status"], "Choose a Solana wallet.");
+    for (const [name, provider, homepage] of [
+      ["Phantom", window.phantom?.solana, "https://phantom.com/download"],
+      ["Solflare", window.solflare, "https://solflare.com/download"],
+    ]) {
+      if (!provider) {
+        const install = document.createElement("a");
+        install.className = "button quiet";
+        install.textContent = `Get ${name} ↗`;
+        install.href = homepage;
+        install.target = "_blank";
+        install.rel = "noopener noreferrer";
+        choices.append(install);
+        continue;
+      }
+      const connect = document.createElement("button");
+      connect.className = "button secondary";
+      connect.textContent = name;
+      connect.addEventListener("click", async () => {
+        const buttons = [...choices.querySelectorAll("button")];
+        buttons.forEach((button) => {
+          button.disabled = true;
+        });
+        try {
+          await provider.connect();
+          if (!provider.publicKey)
+            throw new Error("The wallet did not provide an address.");
+          wallet = provider;
+          removeWalletListeners();
+          const onDisconnect = () => {
+            removeWalletListeners();
+            wallet = null;
+            updateWallet();
+          };
+          const onChange = (key) => {
+            if (!key) onDisconnect();
+            else updateWallet();
+          };
+          provider.on?.("disconnect", onDisconnect);
+          provider.on?.("accountChanged", onChange);
+          removeWalletListeners = () => {
+            provider.off?.("disconnect", onDisconnect);
+            provider.off?.("accountChanged", onChange);
+          };
+          updateWallet();
+          el["wallet-dialog"].close();
+        } catch (error) {
+          feedback(
+            el["wallet-status"],
+            error.message || "Couldn’t connect this wallet.",
+            true,
+          );
+        } finally {
+          buttons.forEach((button) => {
+            button.disabled = false;
+          });
+        }
+      });
+      choices.append(connect);
+    }
+  }
+  el["wallet-dialog"].showModal();
+}
+
+function navigate() {
+  const positions = location.hash === "#positions";
+  el.markets.hidden = positions;
+  el.positions.hidden = !positions;
+  for (const target of ["markets", "positions"]) {
+    const nav = document.querySelector(`nav [href="#${target}"]`);
+    if ((target === "positions") === positions)
+      nav.setAttribute("aria-current", "page");
+    else nav.removeAttribute("aria-current");
+  }
+  if (positions) void loadPositions();
+}
+
+el.order.addEventListener("submit", handleOrder);
+el.order.addEventListener("input", () => {
+  invalidateQuote();
+  if (!pending) feedback(el["trade-status"], "");
+});
+el.wallet.addEventListener("click", showWallet);
+el.reload.addEventListener("click", () => load());
+el["position-refresh"].addEventListener("click", () =>
+  load({ keepFeedback: true }),
+);
+el.settle.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!wallet) {
+    showWallet();
+    return;
+  }
+  const selected = market;
+  if (!selected || !chain) return;
+  const proof = el["price-account"].value.trim();
+  void processTransaction(async () => {
+    const signature = await chain.settle(
+      selected,
+      proof,
+      wallet,
+      (message, id) => {
+        feedback(el["proof-status"], message);
+        if (id) link(el["proof-link"], id);
+      },
+    );
+    await load({ keepFeedback: true });
+    if (market?.id === selected.id) {
+      link(el["proof-link"], signature);
+      feedback(el["proof-status"], "Market settled.");
+    }
+  }, el["proof-status"]);
+});
+window.addEventListener("hashchange", navigate);
+navigate();
+
+setInterval(() => {
+  if (pending) return;
+  if (quote && now() >= quote.expires) {
+    invalidateQuote();
+    feedback(el["trade-status"], "This quote expired. Review a fresh order.");
+  }
+  if (market && status(market) !== lastStatus) {
+    invalidateQuote();
+    renderMarket();
+    renderList();
+  }
+}, 1000);
+
+const config = window.UNPLUG_CONFIG ?? {};
+const resolver = config.resolver ?? import.meta.env.VITE_RESOLVER_PROGRAM;
+if (!resolver)
+  notices("Trading unavailable", "No Unplug market deployment is configured.");
+else {
+  import("./chain.js")
+    .then(({ createChain }) => {
+      chain = createChain(
+        config.rpc ??
+          import.meta.env.VITE_SOLANA_RPC ??
+          "https://api.devnet.solana.com",
+        resolver,
+      );
+      el.reload.hidden = false;
+      return load();
+    })
+    .catch((error) =>
+      notices(
+        "Trading unavailable",
+        error.message || "Couldn’t start the market connection.",
+      ),
+    );
+}

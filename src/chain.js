@@ -1,0 +1,338 @@
+import { PmAmmClient } from "@pm-amm/sdk";
+import {
+  ComputeBudgetProgram,
+  Connection,
+  PublicKey,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
+import {
+  createAssociatedTokenAccountIdempotentInstruction,
+  getAssociatedTokenAddressSync,
+  unpackAccount,
+} from "@solana/spl-token";
+import { quoteSwap } from "./predict-quotes";
+
+export const PREDICT = new PublicKey(
+  "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+);
+export const COLLATERAL = new PublicKey(
+  "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+);
+const DAO = new PublicKey("4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph");
+const FRAME = "UNPLUG01";
+const utf8 = new TextEncoder();
+const commitment = "confirmed";
+const explorer = "https://explorer.solana.com";
+
+export const txUrl = (signature) =>
+  `${explorer}/tx/${encodeURIComponent(signature)}?cluster=devnet`;
+export const accountUrl = (address) =>
+  `${explorer}/address/${encodeURIComponent(address)}?cluster=devnet`;
+export const sideName = (winner) =>
+  winner === 1 ? "yes" : winner === 2 ? "no" : null;
+export const now = () => Math.floor(Date.now() / 1000);
+
+export function addresses(program, market) {
+  const derive = (prefix) =>
+    PublicKey.findProgramAddressSync(
+      [utf8.encode(prefix), market.toBytes()],
+      program,
+    )[0];
+  return { rule: derive("rule"), authority: derive("authority") };
+}
+
+export function decodeRule(data) {
+  if (
+    data.length !== 87 ||
+    new TextDecoder().decode(data.subarray(0, 8)) !== FRAME ||
+    data[66] > 2
+  )
+    return null;
+  return {
+    market: new PublicKey(data.subarray(8, 40)),
+    strike: data.readBigUInt64LE(40),
+    cutoff: Number(data.readBigInt64LE(48)),
+    observation: Number(data.readBigInt64LE(56)),
+    delay: data.readUInt16LE(64),
+    winner: sideName(data[66]),
+    price: data.readBigInt64LE(67),
+    exponent: data.readInt32LE(75),
+    published: Number(data.readBigInt64LE(79)),
+  };
+}
+
+export function createChain(rpc, resolverAddress) {
+  const connection = new Connection(rpc, commitment);
+  const program = new PublicKey(resolverAddress);
+  const predict = PmAmmClient.readOnly(connection, PREDICT, COLLATERAL);
+  let networkCheck;
+
+  function requireDevnet() {
+    networkCheck ??= connection
+      .getGenesisHash()
+      .then((hash) => {
+        if (hash !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG")
+          throw new Error("This RPC is not connected to Solana devnet.");
+      })
+      .catch((error) => {
+        networkCheck = null;
+        throw error;
+      });
+    return networkCheck;
+  }
+
+  async function loadMarkets() {
+    await requireDevnet();
+    const deployment = await connection.getAccountInfo(program, commitment);
+    if (!deployment?.executable)
+      throw new Error("The Unplug resolver is not deployed at this address.");
+    const rules = await connection.getProgramAccounts(program, {
+      commitment,
+      filters: [{ dataSize: 87 }],
+    });
+    const verified = rules.flatMap(({ pubkey, account }) => {
+      const terms = decodeRule(account.data);
+      if (!terms) return [];
+      const expected = addresses(program, terms.market);
+      return expected.rule.equals(pubkey) ? [{ ...terms, ...expected }] : [];
+    });
+    const entries = [];
+    for (let i = 0; i < verified.length; i += 90) {
+      const group = verified.slice(i, i + 90);
+      const infos = await connection.getMultipleAccountsInfo(
+        group.map((entry) => entry.market),
+        commitment,
+      );
+      for (const [index, info] of infos.entries()) {
+        const terms = group[index];
+        if (!info?.owner.equals(PREDICT)) continue;
+        const account = predict.program.coder.accounts.decode(
+          "market",
+          info.data,
+        );
+        if (
+          !account.authority.equals(terms.authority) ||
+          !account.collateralMint.equals(COLLATERAL) ||
+          Number(account.endTs.toString()) !== terms.cutoff ||
+          sideName(account.winningSide) !== terms.winner
+        )
+          continue;
+        entries.push({ ...terms, account, id: terms.market.toBase58() });
+      }
+    }
+    return entries.sort(
+      (a, b) =>
+        Number(Boolean(a.winner || a.cutoff <= now())) -
+          Number(Boolean(b.winner || b.cutoff <= now())) || a.cutoff - b.cutoff,
+    );
+  }
+
+  async function review(market, side, amount) {
+    const current = await predict.fetchMarket(market.market);
+    if (
+      !current?.authority.equals(market.authority) ||
+      current.resolved ||
+      now() >= market.cutoff
+    )
+      throw new Error("Trading is closed.");
+    const output = quoteSwap(
+      current,
+      side === "yes" ? "usdcToYes" : "usdcToNo",
+      Number(amount),
+    );
+    const minimum = Math.floor(output.out * 0.99);
+    if (!Number.isSafeInteger(output.out) || minimum <= 0)
+      throw new Error("A quote is unavailable for this amount.");
+    return {
+      marketId: market.id,
+      side,
+      amount,
+      minimum: BigInt(minimum),
+      payout: BigInt(output.out),
+      fee: BigInt(output.fee),
+      expires: Math.min(now() + 20, market.cutoff),
+    };
+  }
+
+  async function send(wallet, instructions, notify) {
+    await requireDevnet();
+    const owner = new PublicKey(wallet.publicKey.toString());
+    const block = await connection.getLatestBlockhash(commitment);
+    const tx = new Transaction({
+      feePayer: owner,
+      blockhash: block.blockhash,
+      lastValidBlockHeight: block.lastValidBlockHeight,
+    }).add(...instructions);
+    notify("Confirm in your wallet.");
+    const signed = await wallet.signTransaction(tx);
+    const signature = await connection.sendRawTransaction(signed.serialize(), {
+      preflightCommitment: commitment,
+    });
+    notify("Transaction submitted. Waiting for confirmation.", signature);
+    const result = await connection.confirmTransaction(
+      { signature, ...block },
+      commitment,
+    );
+    if (result.value.err)
+      throw new Error(
+        "The transaction failed on Solana. Check the receipt before retrying.",
+      );
+    return signature;
+  }
+
+  function ata(payer, owner, mint) {
+    return createAssociatedTokenAccountIdempotentInstruction(
+      payer,
+      getAssociatedTokenAddressSync(mint, owner, true),
+      owner,
+      mint,
+    );
+  }
+
+  async function buy(market, quote, wallet, notify) {
+    if (
+      quote.marketId !== market.id ||
+      now() >= quote.expires ||
+      now() >= market.cutoff
+    )
+      throw new Error("This quote expired. Review a fresh order.");
+    const owner = new PublicKey(wallet.publicKey.toString());
+    const address = getAssociatedTokenAddressSync(COLLATERAL, owner);
+    const info = await connection.getAccountInfo(address, commitment);
+    if (!info || unpackAccount(address, info).amount < quote.amount)
+      throw new Error("Insufficient mUSDC balance.");
+    const swap = await predict.ix.swap({
+      signer: owner,
+      market: market.market,
+      direction: quote.side === "yes" ? "usdcToYes" : "usdcToNo",
+      amountIn: quote.amount,
+      minOutput: quote.minimum,
+      creatorAuthority: market.authority,
+    });
+    if (now() >= quote.expires)
+      throw new Error("This quote expired. Review a fresh order.");
+    return send(
+      wallet,
+      [
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 450_000 }),
+        ata(owner, owner, market.account.yesMint),
+        ata(owner, owner, market.account.noMint),
+        ata(owner, DAO, COLLATERAL),
+        ata(owner, market.authority, COLLATERAL),
+        swap,
+      ],
+      notify,
+    );
+  }
+
+  async function positions(wallet, markets) {
+    const owner = new PublicKey(wallet.publicKey.toString());
+    const result = [];
+    for (let i = 0; i < markets.length; i += 45) {
+      const group = markets.slice(i, i + 45);
+      const tokens = group.flatMap((market) =>
+        [market.account.yesMint, market.account.noMint].map((mint) =>
+          getAssociatedTokenAddressSync(mint, owner),
+        ),
+      );
+      const balances = await connection.getMultipleAccountsInfo(
+        tokens,
+        commitment,
+      );
+      group.forEach((market, index) =>
+        ["yes", "no"].forEach((side, offset) => {
+          const idx = index * 2 + offset;
+          const amount = balances[idx]
+            ? unpackAccount(tokens[idx], balances[idx]).amount
+            : 0n;
+          if (amount) result.push({ market, side, amount });
+        }),
+      );
+    }
+    return result;
+  }
+
+  async function claim(market, wallet, notify) {
+    const owner = new PublicKey(wallet.publicKey.toString());
+    const ix = await predict.ix.claimWinnings({
+      signer: owner,
+      market: market.market,
+    });
+    return send(
+      wallet,
+      [
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 350_000 }),
+        ata(owner, owner, market.account.yesMint),
+        ata(owner, owner, market.account.noMint),
+        ata(owner, owner, COLLATERAL),
+        ix,
+      ],
+      notify,
+    );
+  }
+
+  async function settle(market, priceAccount, wallet, notify) {
+    if (market.winner || now() < market.observation)
+      throw new Error("This market is not ready to settle.");
+    const ix = new TransactionInstruction({
+      programId: program,
+      keys: [
+        { pubkey: market.rule, isWritable: true, isSigner: false },
+        { pubkey: market.authority, isWritable: false, isSigner: false },
+        { pubkey: market.market, isWritable: true, isSigner: false },
+        {
+          pubkey: new PublicKey(priceAccount),
+          isWritable: false,
+          isSigner: false,
+        },
+        { pubkey: PREDICT, isWritable: false, isSigner: false },
+      ],
+      data: Buffer.from([1]),
+    });
+    return send(
+      wallet,
+      [ComputeBudgetProgram.setComputeUnitLimit({ units: 350_000 }), ix],
+      notify,
+    );
+  }
+
+  async function settlementReceipt(market) {
+    const signatures = await connection.getSignaturesForAddress(
+      market.rule,
+      { limit: 15 },
+      commitment,
+    );
+    for (const { signature, err } of signatures) {
+      if (err) continue;
+      const tx = await connection.getTransaction(signature, {
+        commitment,
+        maxSupportedTransactionVersion: 0,
+      });
+      const message = tx?.transaction.message;
+      if (!message || tx.meta?.err) continue;
+      const keys = message.getAccountKeys({
+        accountKeysFromLookups: tx.meta?.loadedAddresses,
+      });
+      const matches = message.compiledInstructions.some(
+        (ix) =>
+          keys.get(ix.programIdIndex)?.equals(program) &&
+          ix.data.length === 1 &&
+          ix.data[0] === 1 &&
+          keys.get(ix.accountKeyIndexes[0])?.equals(market.rule),
+      );
+      if (matches) return signature;
+    }
+    return null;
+  }
+
+  return {
+    loadMarkets,
+    review,
+    buy,
+    positions,
+    claim,
+    settle,
+    settlementReceipt,
+  };
+}
