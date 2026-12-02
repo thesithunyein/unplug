@@ -37,6 +37,29 @@
           </div>
           <button id="reload" class="button quiet" hidden>Refresh</button>
         </div>
+        <section class="reference" aria-labelledby="reference-title">
+          <div class="reference-identity">
+            <span class="asset-mark"
+              ><img src="/solana-mark.svg" alt="" width="25" height="25"
+            /></span>
+            <div>
+              <h2 id="reference-title">Solana</h2>
+              <p>SOL / USD</p>
+            </div>
+          </div>
+          <div class="reference-price">
+            <strong id="reference-value">—</strong
+            ><span id="reference-time">Loading price</span>
+          </div>
+          <a
+            class="reference-source"
+            href="https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Pyth mainnet reference <span aria-hidden="true">↗</span></a
+          >
+        </section>
+        <p id="market-availability" class="market-availability" hidden></p>
         <div
           id="market-list"
           class="market-list"
@@ -102,11 +125,41 @@
                 <legend class="sr-only">Outcome</legend>
                 <label
                   ><input type="radio" name="side" value="yes" checked /><span
-                    >Yes <small>At or above</small></span
+                    ><svg
+                      viewBox="0 0 20 20"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 14l5-5 3 3 4-6m-5 0h5v5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    Yes <small>At or above</small></span
                   ></label
                 ><label
                   ><input type="radio" name="side" value="no" /><span
-                    >No <small>Below</small></span
+                    ><svg
+                      viewBox="0 0 20 20"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 6l5 5 3-3 4 6m-5 0h5V9"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    No <small>Below</small></span
                   ></label
                 >
               </fieldset>

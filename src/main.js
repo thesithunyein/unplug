@@ -1,5 +1,6 @@
 import { Buffer } from "buffer";
 import { parseAmount, priceAt, units } from "./amounts.js";
+import { loadReferencePrice } from "./reference.js";
 
 globalThis.Buffer ??= Buffer;
 const byId = (id) => document.getElementById(id);
@@ -44,6 +45,7 @@ let positionsRequest = 0;
 let pending = false;
 let loading = false;
 let lastStatus;
+let updatingReference = false;
 
 function feedback(node, message, error = false) {
   node.textContent = message;
@@ -71,6 +73,11 @@ function invalidateQuote() {
 }
 
 function renderList() {
+  const open = markets.filter((item) => status(item) === "Open").length;
+  el["market-availability"].hidden = markets.length === 0;
+  el["market-availability"].textContent = open
+    ? `${open} open ${open === 1 ? "market" : "markets"} · Devnet`
+    : "No open markets · Devnet";
   el["market-list"].hidden = markets.length <= 1;
   el["market-list"].replaceChildren(
     ...markets.map((item) => {
@@ -103,6 +110,12 @@ function renderMarket() {
   el["market-explorer"].href = accountUrl(market.market);
   el.order.hidden = lastStatus !== "Open";
   el["trade-closed"].hidden = !el.order.hidden;
+  el["ticket-title"].textContent = el.order.hidden
+    ? "Trading closed"
+    : "Place order";
+  el["trade-closed"].textContent = market.winner
+    ? "Visit Positions to claim any winning shares."
+    : "The market is waiting for its verified settlement price.";
   el["proof-strike"].textContent = priceAt(market.strike, -6);
   el["proof-price"].textContent = market.winner
     ? priceAt(market.price, market.exponent)
@@ -497,6 +510,27 @@ el.settle.addEventListener("submit", (event) => {
 window.addEventListener("hashchange", navigate);
 navigate();
 
+async function refreshReference() {
+  if (updatingReference || document.hidden) return;
+  updatingReference = true;
+  try {
+    const update = await loadReferencePrice();
+    const age = now() - update.published;
+    if (age < -5 || age > 180) throw new Error("Price data is stale.");
+    el["reference-value"].textContent = priceAt(update.price, update.exponent);
+    el["reference-time"].textContent =
+      `Updated ${new Date(update.published * 1000).toLocaleTimeString()}`;
+  } catch {
+    el["reference-value"].textContent = "—";
+    el["reference-time"].textContent = "Price unavailable";
+  } finally {
+    updatingReference = false;
+  }
+}
+void refreshReference();
+setInterval(refreshReference, 30000);
+document.addEventListener("visibilitychange", refreshReference);
+
 setInterval(() => {
   if (pending) return;
   if (quote && now() >= quote.expires) {
@@ -512,7 +546,8 @@ setInterval(() => {
 
 const config = window.UNPLUG_CONFIG ?? {};
 const resolver =
-  config.resolver ?? import.meta.env.VITE_RESOLVER_PROGRAM ??
+  config.resolver ??
+  import.meta.env.VITE_RESOLVER_PROGRAM ??
   "H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG";
 if (!resolver)
   notices("Trading unavailable", "No Unplug market deployment is configured.");

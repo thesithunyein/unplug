@@ -6,6 +6,8 @@ The app connects to the [Unplug resolver on Solana devnet](https://explorer.sola
 
 An isolated trader confirmed both a [No swap](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) and a [Yes swap](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) using test mUSDC. Oracle settlement and winning-share redemption still need a signed historical report and a verified transaction run.
 
+The [SOL reference panel](https://thesithunyein.github.io/unplug/) reads the [sponsored Pyth account on Solana mainnet](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE). It shows a current reference independently from the historical update that determines a devnet market payout. The Solana mark identifies the underlying asset and is reproduced unaltered from the [official Solana repository](https://github.com/solana-labs/solana/blob/master/docs/static/img/logo.svg). See the [Solana brand guidelines](https://solana.com/branding).
+
 ## Run the app
 
 Use Node 24. Run `npm ci` and `npm run dev`. Copy `.env.example` to `.env.local` if you want to override the default RPC or program. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.
