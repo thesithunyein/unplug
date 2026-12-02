@@ -1,4 +1,4 @@
-const rpc = "https://api.mainnet-beta.solana.com";
+const rpc = "https://solana-rpc.publicnode.com";
 const account = "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE";
 const receiver = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ";
 const solFeed =
