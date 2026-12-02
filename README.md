@@ -32,13 +32,13 @@ Use disposable devnet wallets outside the repository. Fund the creator and trade
 ```sh
 node ops/devnet.cjs create /path/to/builder-keypair.json PROGRAM_ID 100.00 CUTOFF_UNIX OBSERVATION_UNIX 20
 node ops/devnet.cjs buy /path/to/trader-keypair.json MARKET_ADDRESS yes 1
-# After the observation time, from a different wallet:
+# After the observation time, from a different wallet with PYTH_API_KEY in its environment:
 node ops/devnet.cjs settle /path/to/other-keypair.json PROGRAM_ID MARKET_ADDRESS
 # If the trader holds the winning side:
 node ops/devnet.cjs claim /path/to/trader-keypair.json MARKET_ADDRESS
 ```
 
-You can also submit an existing fully verified Pyth update account from the market receipt panel. A missing qualifying update leaves the market pending. The PREDICT binary market path has no buyer refund in this implementation. The resolver upgrade authority is another trust dependency until it is removed or explicitly governed. Complete a devnet proof and review the settlement failure path before considering a real-money deployment.
+The [historical Hermes endpoint](https://docs.pyth.network/api-reference/hermes/price-updates-at-time) requires a Pyth API key. Set `PYTH_API_KEY` only in the CLI environment, or append the path to a signed Hermes response JSON as the final settlement argument. You can also submit an existing fully verified Pyth update account from the market receipt panel. A missing qualifying update leaves the market pending. The PREDICT binary market path has no buyer refund in this implementation. The resolver upgrade authority is another trust dependency until it is removed or explicitly governed. Complete a devnet proof and review the settlement failure path before considering a real-money deployment.
 
 ## Project dependencies
 

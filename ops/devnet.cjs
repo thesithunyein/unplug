@@ -178,7 +178,7 @@ async function buy(wallet, market, side, amountText) {
   console.log(describe(signature));
 }
 
-async function settle(wallet, program, market) {
+async function settle(wallet, program, market, signedUpdateFile) {
   const { rule, authority } = addresses(program, market);
   const terms = await connection.getAccountInfo(rule);
   if (
@@ -190,12 +190,19 @@ async function settle(wallet, program, market) {
   const observation = Number(terms.data.readBigInt64LE(56));
   if (observation > now())
     throw new Error("Wait until the market observation time.");
-  const response = await fetch(
-    `https://hermes.pyth.network/v2/updates/price/${observation}?ids[]=${FEED}&encoding=base64`,
-  );
-  if (!response.ok)
-    throw new Error(`Pyth price request failed (${response.status}).`);
-  const payload = await response.json();
+  let payload;
+  if (signedUpdateFile) {
+    payload = JSON.parse(readFileSync(signedUpdateFile, "utf8"));
+  } else {
+    const key = process.env.PYTH_API_KEY;
+    if (!key) throw new Error("Set PYTH_API_KEY or provide a signed Hermes update JSON file after the market address.");
+    const url = new URL(`https://pyth.dourolabs.app/hermes/v2/updates/price/${observation}`);
+    url.searchParams.append("ids[]", FEED);
+    url.searchParams.set("encoding", "base64");
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
+    if (!response.ok) throw new Error(`Pyth price request failed (${response.status}).`);
+    payload = await response.json();
+  }
   if (!payload.binary?.data?.length)
     throw new Error("Pyth returned no signed update for this observation.");
   const { PythSolanaReceiver } = require("@pythnetwork/pyth-solana-receiver");
@@ -283,7 +290,7 @@ async function main() {
     case "buy":
       return buy(wallet, new PublicKey(args[0]), ...args.slice(1));
     case "settle":
-      return settle(wallet, new PublicKey(args[0]), new PublicKey(args[1]));
+      return settle(wallet, new PublicKey(args[0]), new PublicKey(args[1]), args[2]);
     case "claim":
       return claim(wallet, new PublicKey(args[0]));
     default:
