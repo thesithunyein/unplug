@@ -10,8 +10,8 @@
     />
     <title>Unplug · SOL price markets</title>
     <link rel="icon" href="./unplug.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/index-ztrvpIQ0.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DZHbtJFm.css">
+    <script type="module" crossorigin src="./assets/index-C6PVbYMz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D1likkcs.css">
   </head>
   <body>
     <header class="top">
@@ -34,7 +34,6 @@
         <div class="page-head">
           <div>
             <h1>SOL markets</h1>
-            <p>Claim even if the creator goes offline.</p>
           </div>
           <button id="reload" class="button quiet" hidden>Refresh</button>
         </div>
@@ -64,9 +63,17 @@
         <div
           id="market-list"
           class="market-list"
-          aria-label="Markets"
+          aria-label="Open markets"
           hidden
         ></div>
+        <details id="market-history" class="market-history" hidden>
+          <summary>Past markets</summary>
+          <div
+            id="past-market-list"
+            class="market-list"
+            aria-label="Past markets"
+          ></div>
+        </details>
         <section id="market-notice" class="panel empty" aria-live="polite">
           <svg
             class="proof-icon"
@@ -120,7 +127,7 @@
             </details>
           </section>
           <section class="panel ticket" aria-labelledby="ticket-title">
-            <h2 id="ticket-title">Place order</h2>
+            <h2 id="ticket-title">Trade</h2>
             <form id="order">
               <fieldset class="outcomes">
                 <legend class="sr-only">Outcome</legend>
@@ -141,7 +148,8 @@
                         stroke-linejoin="round"
                       />
                     </svg>
-                    Yes <small>At or above</small></span
+                    Bull <small>At or above</small
+                    ><b id="bull-price" class="side-price">—</b></span
                   ></label
                 ><label
                   ><input type="radio" name="side" value="no" /><span
@@ -160,10 +168,14 @@
                         stroke-linejoin="round"
                       />
                     </svg>
-                    No <small>Below</small></span
+                    Bear <small>Below</small
+                    ><b id="bear-price" class="side-price">—</b></span
                   ></label
                 >
               </fieldset>
+              <p id="pool-price-label" class="pool-price-label">
+                Indicative price per share · mUSDC
+              </p>
               <label class="field-label" for="amount">Amount</label>
               <div class="amount-field">
                 <input
@@ -211,6 +223,26 @@
               >
             </form>
             <p id="trade-closed" hidden>Trading is closed for this market.</p>
+          </section>
+          <section class="panel spot-chart" aria-labelledby="spot-chart-title">
+            <header class="chart-heading">
+              <div>
+                <h2 id="spot-chart-title">SOL/USD spot</h2>
+                <p>Kraken chart · Pyth sets the result</p>
+              </div>
+              <a
+                href="https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Full chart ↗</a
+              >
+            </header>
+            <iframe
+              id="spot-chart-frame"
+              title="TradingView candlestick chart for SOL/USD on Kraken"
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
           </section>
           <section class="panel receipt" aria-labelledby="receipt-title">
             <div class="receipt-title">
