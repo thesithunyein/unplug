@@ -106,8 +106,9 @@ function link(node, signature) {
   else node.removeAttribute("href");
 }
 
-function notices(title, message) {
+function notices(title, message, { showSpinner = false } = {}) {
   el["market-notice"].hidden = false;
+  el["market-spinner"].hidden = !showSpinner;
   el["notice-title"].textContent = title;
   el["notice-text"].textContent = message;
 }
@@ -212,7 +213,8 @@ async function load({ keepFeedback = false } = {}) {
   if (!chain || loading) return;
   loading = true;
   el.reload.disabled = true;
-  if (!market) notices("Loading markets", "Checking Solana devnet.");
+  if (!market)
+    notices("Loading markets", "Checking Solana devnet.", { showSpinner: true });
   try {
     markets = await chain.loadMarkets();
     el["market-notice"].hidden = markets.length > 0;
@@ -237,6 +239,7 @@ async function load({ keepFeedback = false } = {}) {
       );
   } finally {
     loading = false;
+    el["market-spinner"].hidden = true;
     el.reload.disabled = pending;
   }
 }

@@ -413,8 +413,29 @@ footer {
   gap: 8px;
   padding: clamp(22px, 5vw, 42px);
 }
-.proof-icon {
+.market-spinner {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
   margin-bottom: 4px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.market-spinner svg {
+  animation: market-spinner-rotation 900ms linear infinite;
+}
+@keyframes market-spinner-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-spinner svg {
+    animation: none;
+  }
 }
 .panel h2,
 dialog h2 {
