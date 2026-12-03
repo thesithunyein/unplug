@@ -27,6 +27,10 @@
 
 > **Solana devnet.** Bull and Bear trades have finalized with test mUSDC. The public Verify page shows each market's on-chain rule and creation transaction. The first end-to-end oracle settlement and payout proof is pending.
 
+### Try the $67.50 market
+
+Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. Trading closes on **Dec 16, 2026 at 05:30 UTC**, after the judging window. Use test mUSDC to try a Bull or Bear order. You can inspect the [committed rule and creation transaction](https://unplug.bond/#verify/6q2Nrn51LMehcHGjQfWKFAJFBoGsuvD7wLmMpybafpU5) without connecting a wallet.
+
 ## The problem
 
 A prediction market can accept trades while still relying on a designated authority to publish the result. If that authority stops responding, traders can hold winning shares with no confirmed outcome to claim against.
