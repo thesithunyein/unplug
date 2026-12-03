@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://unplug.bond/#markets">Markets</a> ·
   <a href="https://unplug.bond/#positions">Positions</a> ·
+  <a href="https://unplug.bond/#verify">Verify</a> ·
   <a href="https://unplug.bond/#docs">Docs</a> ·
   <a href="#on-chain-evidence">On-chain evidence</a> ·
   <a href="#run-locally">Run locally</a>
@@ -54,6 +55,12 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
 | SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
 | Settlement and payout | Awaiting a verified settlement transaction and a separate winning-wallet claim |
+
+### Verify a market without a wallet
+
+Open [Verify](https://unplug.bond/#verify) and select a market, or go directly to the [SOL $71 rule and receipts](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo). Compare its on-chain strike, cutoff, observation time, and update window with the rule account in Explorer. The page links the creation transaction and creator, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist. A pending result stays visibly pending.
+
+For the end-to-end run, record the creator, a separate settlement fee payer, and the wallet that receives the payout. The payout link comes from a successful PREDICT claim with a positive mUSDC balance change.
 
 ## Architecture
 

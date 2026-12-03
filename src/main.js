@@ -64,6 +64,7 @@ let market;
 let quote;
 let reviewRequest = 0;
 let positionsRequest = 0;
+let verificationRequest = 0;
 let pending = false;
 let loading = false;
 let lastStatus;
@@ -182,6 +183,7 @@ function renderMarket() {
   el["market-rule"].textContent =
     `Bull wins at or above ${priceAt(market.strike, -6)}. Bear wins below it. Each winning share pays 1 mUSDC. The first eligible Pyth update within ${market.delay} seconds of observation sets the result.`;
   el["market-explorer"].href = accountUrl(market.market);
+  el["verify-current-market"].href = `#verify/${market.id}`;
   el.order.hidden = lastStatus !== "Open";
   el["test-funds"].hidden = el.order.hidden;
   el["jump-to-trade"].hidden = el.order.hidden;
@@ -234,6 +236,7 @@ async function load({ keepFeedback = false } = {}) {
   if (!chain || loading) return;
   loading = true;
   el.reload.disabled = true;
+  el["verify-refresh"].disabled = true;
   if (!market)
     notices("Loading markets", "Checking Solana devnet.", { showSpinner: true });
   try {
@@ -245,8 +248,11 @@ async function load({ keepFeedback = false } = {}) {
       markets.find((item) => item.id === market?.id) ?? markets[0],
       !keepFeedback,
     );
+    if (!el.verify.hidden) void loadVerification();
     if (!el.positions.hidden) await loadPositions();
   } catch (error) {
+    if (!el.verify.hidden)
+      feedback(el["verify-status"], "Couldn’t refresh the market rules. Try again.", true);
     if (!market)
       notices(
         "Couldn’t load markets",
@@ -262,6 +268,7 @@ async function load({ keepFeedback = false } = {}) {
     loading = false;
     el["market-spinner"].hidden = true;
     el.reload.disabled = pending;
+    el["verify-refresh"].disabled = false;
   }
 }
 
@@ -560,8 +567,8 @@ function showWallet() {
 }
 
 function navigate() {
-  const pages = ["markets", "positions", "docs"];
-  const route = location.hash.slice(1);
+  const pages = ["markets", "positions", "verify", "docs"];
+  const [route] = location.hash.slice(1).split("/");
   const current = pages.includes(route) ? route : "markets";
   for (const target of pages) {
     const active = target === current;
@@ -570,9 +577,97 @@ function navigate() {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  const titles = { markets: "SOL price markets", positions: "Positions", docs: "Docs" };
+  const titles = { markets: "SOL price markets", positions: "Positions", verify: "Verify a market", docs: "Docs" };
   document.title = `Unplug · ${titles[current]}`;
   if (current === "positions") void loadPositions();
+  if (current === "verify") void loadVerification();
+}
+
+function showEvidence(type, receipt, emptyMessage) {
+  const tx = el[`verify-${type}-link`];
+  const state = el[`verify-${type}-state`];
+  link(tx, receipt?.signature);
+  state.textContent = receipt?.paid !== undefined
+    ? ` · ${units(receipt.paid)} mUSDC`
+    : receipt ? "" : emptyMessage;
+  const id = type === "creation" ? "creator" : type;
+  const walletLink = el[`verify-${id}-wallet`];
+  walletLink.hidden = !receipt?.wallet;
+  if (receipt?.wallet) {
+    walletLink.href = accountUrl(receipt.wallet);
+    walletLink.textContent = short(receipt.wallet);
+    walletLink.title = receipt.wallet;
+  }
+}
+
+async function loadVerification() {
+  const request = ++verificationRequest;
+  const select = el["verify-market"];
+  const direct = location.hash.slice(1).split("/")[1];
+  const current = markets.find((item) => item.id === (direct || select.value))
+    ?? markets.find((item) => item.winner)
+    ?? markets[0];
+  el["verify-refresh"].hidden = !chain;
+  select.disabled = !current;
+  el["verify-details"].hidden = !current;
+  if (!current) {
+    feedback(el["verify-status"], loading || !chain ? "Loading market rules…" : "No market rules available.");
+    return;
+  }
+  select.replaceChildren(...markets.map((item) => new Option(
+    `${question(item)} · ${status(item)}`, item.id,
+  )));
+  select.value = current.id;
+  feedback(el["verify-status"], "");
+  const utc = (seconds) => new Date(seconds * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
+  el["verify-strike"].textContent = priceAt(current.strike, -6);
+  el["verify-cutoff"].textContent = utc(current.cutoff);
+  el["verify-observation"].textContent = utc(current.observation);
+  el["verify-window"].textContent = `${current.delay} seconds`;
+  el["verify-result"].textContent = current.winner ? `${sideLabel(current.winner)} won` : status(current);
+  el["verify-price"].textContent = current.winner ? priceAt(current.price, current.exponent) : "Pending";
+  el["verify-published"].textContent = current.winner ? utc(current.published) : "Pending";
+  el["verify-market-link"].href = accountUrl(current.market);
+  el["verify-rule-link"].href = accountUrl(current.rule);
+  el["verify-authority-link"].href = accountUrl(current.authority);
+  el["verify-update-link"].hidden = true;
+  el["verify-independence"].textContent = "";
+  showEvidence("creation", null, "Checking transaction…");
+  showEvidence("settlement", null, current.winner ? "Checking transaction…" : "Awaiting settlement");
+  showEvidence("claim", null, current.winner ? "Checking transaction…" : "Available after settlement");
+
+  const lookups = [
+    ["creation", chain.creationEvidence(current), "Creation transaction unavailable"],
+  ];
+  if (current.winner) lookups.push(
+    ["settlement", chain.settlementEvidence(current), "Settlement transaction unavailable"],
+    ["claim", chain.claimEvidence(current), "No payout in recent transactions"],
+  );
+  const wallets = {};
+  await Promise.all(lookups.map(async ([type, lookup, emptyMessage]) => {
+    try {
+      const receipt = await lookup;
+      if (request !== verificationRequest || el.verify.hidden) return;
+      showEvidence(type, receipt, emptyMessage);
+      if (receipt?.wallet) wallets[type] = receipt.wallet;
+      if (type === "settlement" && receipt?.priceAccount) {
+        el["verify-update-link"].href = accountUrl(receipt.priceAccount);
+        el["verify-update-link"].hidden = false;
+      }
+    } catch {
+      if (request === verificationRequest && !el.verify.hidden)
+        showEvidence(type, null, "Receipt lookup failed. Refresh to retry.");
+    }
+  }));
+  if (request === verificationRequest && !el.verify.hidden && wallets.creation && wallets.settlement) {
+    const message = wallets.creation === wallets.settlement
+      ? "The creator paid the settlement transaction fee."
+      : "A different wallet paid the settlement transaction fee.";
+    const separateClaim = wallets.claim && new Set(Object.values(wallets)).size === 3;
+    el["verify-independence"].textContent = separateClaim
+      ? "Creation, settlement fees, and payout used three distinct wallet addresses."
+      : message;
+  }
 }
 
 el.order.addEventListener("submit", handleOrder);
@@ -584,6 +679,11 @@ el.wallet.addEventListener("click", showWallet);
 el["positions-connect"].addEventListener("click", showWallet);
 el["jump-to-trade"].addEventListener("click", () => el["ticket-title"].focus());
 el.reload.addEventListener("click", () => load());
+el["verify-market"].addEventListener("change", () => {
+  history.replaceState(history.state, "", `#verify/${el["verify-market"].value}`);
+  void loadVerification();
+});
+el["verify-refresh"].addEventListener("click", () => load({ keepFeedback: true }));
 const marketHistory = el["market-history"];
 marketHistory.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !marketHistory.open) return;
@@ -664,6 +764,7 @@ setInterval(() => {
     invalidateQuote();
     renderMarket();
     renderList();
+    if (!el.verify.hidden) void loadVerification();
   }
 }, 1000);
 
@@ -686,10 +787,9 @@ else {
       el.reload.hidden = false;
       return load();
     })
-    .catch((error) =>
-      notices(
-        "Trading unavailable",
-        error.message || "Couldn’t start the market connection.",
-      ),
-    );
+    .catch((error) => {
+      const message = error.message || "Couldn’t start the market connection.";
+      notices("Trading unavailable", message);
+      if (!el.verify.hidden) feedback(el["verify-status"], message, true);
+    });
 }

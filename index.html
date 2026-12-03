@@ -30,6 +30,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16m-8 0v2"/></svg>
             Positions
           </a>
+          <a href="#verify">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.2 2.8 7.8 7 10 4.2-2.2 7-5.8 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Verify
+          </a>
           <a href="#docs">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V5a2 2 0 0 1 2-2h10v16H8a2 2 0 1 0 0 4h10M9 8h6m-6 4h4" transform="translate(0 -1)"/></svg>
             Docs
@@ -296,6 +300,7 @@
                 <a id="proof-link" target="_blank" rel="noopener noreferrer" hidden
                   >View settlement transaction ↗</a
                 >
+              <a id="verify-current-market" href="#verify">Verify market ↗</a>
                 <form id="settle" hidden>
                   <details>
                     <summary>Submit a verified price update</summary>
@@ -385,6 +390,62 @@
           </div>
         </div>
       </section>
+      <section id="verify" hidden>
+        <div class="stage">
+          <div class="frame page-head position-stage">
+            <h1>Verify a market</h1>
+            <button id="verify-refresh" class="button quiet" type="button" hidden>Refresh</button>
+            <p>Read the rule and transaction history on Solana devnet.</p>
+          </div>
+        </div>
+        <div class="frame market-body">
+          <div class="verify-controls">
+            <label for="verify-market">Market</label>
+            <select id="verify-market" disabled><option>Loading markets</option></select>
+          </div>
+          <p id="verify-status" class="feedback" role="status"></p>
+          <div id="verify-details" class="docs-layout" hidden>
+            <section class="panel docs-panel" aria-labelledby="verify-rule-title">
+              <h2 id="verify-rule-title">Committed rule</h2>
+              <dl class="verify-rules">
+                <div><dt>Price feed</dt><dd>Pyth SOL/USD</dd></div>
+                <div><dt>Strike</dt><dd id="verify-strike"></dd></div>
+                <div><dt>Trading cutoff</dt><dd id="verify-cutoff"></dd></div>
+                <div><dt>Observation</dt><dd id="verify-observation"></dd></div>
+                <div><dt>Update window</dt><dd id="verify-window"></dd></div>
+                <div><dt>Market status</dt><dd id="verify-result"></dd></div>
+                <div><dt>Verified price</dt><dd id="verify-price"></dd></div>
+                <div><dt>Price published</dt><dd id="verify-published"></dd></div>
+              </dl>
+              <div class="verify-links">
+                <a id="verify-market-link" target="_blank" rel="noopener noreferrer">Market account ↗</a>
+                <a id="verify-rule-link" target="_blank" rel="noopener noreferrer">Rule account ↗</a>
+                <a id="verify-authority-link" target="_blank" rel="noopener noreferrer">Authority PDA ↗</a>
+                <a id="verify-update-link" target="_blank" rel="noopener noreferrer" hidden>Price update account ↗</a>
+              </div>
+            </section>
+            <section class="panel docs-panel" aria-labelledby="verify-transactions-title">
+              <h2 id="verify-transactions-title">Transactions</h2>
+              <dl class="verify-rules">
+                <div>
+                  <dt>Market creator</dt>
+                  <dd><a id="verify-creation-link" target="_blank" rel="noopener noreferrer" hidden>Creation ↗</a><span id="verify-creation-state"></span><a id="verify-creator-wallet" class="verify-wallet" target="_blank" rel="noopener noreferrer" hidden></a></dd>
+                </div>
+                <div>
+                  <dt>Settlement caller</dt>
+                  <dd><a id="verify-settlement-link" target="_blank" rel="noopener noreferrer" hidden>Settlement ↗</a><span id="verify-settlement-state"></span><a id="verify-settlement-wallet" class="verify-wallet" target="_blank" rel="noopener noreferrer" hidden></a></dd>
+                </div>
+                <div>
+                  <dt>Winning trader</dt>
+                  <dd><a id="verify-claim-link" target="_blank" rel="noopener noreferrer" hidden>Claim ↗</a><span id="verify-claim-state"></span><a id="verify-claim-wallet" class="verify-wallet" target="_blank" rel="noopener noreferrer" hidden></a></dd>
+                </div>
+              </dl>
+              <p id="verify-independence" class="feedback"></p>
+              <a href="https://github.com/thesithunyein/unplug#on-chain-evidence" target="_blank" rel="noopener noreferrer">Documented trade receipts ↗</a>
+            </section>
+          </div>
+        </div>
+      </section>
       <section id="docs" hidden>
         <div class="stage">
           <div class="frame page-head position-stage">
@@ -429,7 +490,7 @@
             </details>
             <details>
               <summary>Where can I verify a result?</summary>
-              <p>Open the market’s settlement receipt for the verified price, result, and transaction link when available.</p>
+              <p>Open <a href="#verify">Verify</a> for committed terms, the result, and any settlement or payout receipts.</p>
             </details>
           </section>
         </div>

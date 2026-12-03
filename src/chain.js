@@ -21,6 +21,9 @@ export const COLLATERAL = new PublicKey(
 );
 const DAO = new PublicKey("4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph");
 const FRAME = "UNPLUG01";
+// PREDICT's Anchor discriminator for claim_winnings.
+const CLAIM_WINNINGS = [161, 215, 24, 59, 14, 236, 242, 221];
+const CLAIM_HISTORY_LIMIT = 24;
 const utf8 = new TextEncoder();
 const commitment = "confirmed";
 const explorer = "https://explorer.solana.com";
@@ -317,12 +320,8 @@ export function createChain(rpc, resolverAddress) {
     );
   }
 
-  async function settlementReceipt(market) {
-    const signatures = await connection.getSignaturesForAddress(
-      market.rule,
-      { limit: 15 },
-      commitment,
-    );
+  async function findReceipt(account, limit, matchInstruction) {
+    const signatures = await connection.getSignaturesForAddress(account, { limit }, commitment);
     for (const { signature, err } of signatures) {
       if (err) continue;
       const tx = await connection.getTransaction(signature, {
@@ -334,16 +333,61 @@ export function createChain(rpc, resolverAddress) {
       const keys = message.getAccountKeys({
         accountKeysFromLookups: tx.meta?.loadedAddresses,
       });
-      const matches = message.compiledInstructions.some(
-        (ix) =>
-          keys.get(ix.programIdIndex)?.equals(program) &&
-          ix.data.length === 1 &&
-          ix.data[0] === 1 &&
-          keys.get(ix.accountKeyIndexes[0])?.equals(market.rule),
-      );
-      if (matches) return signature;
+      for (const ix of message.compiledInstructions) {
+        const evidence = matchInstruction(ix, keys, tx.meta);
+        if (evidence) return { signature, ...evidence };
+      }
     }
     return null;
+  }
+
+  function creationEvidence(market) {
+    return findReceipt(market.rule, 15, (ix, keys) => {
+      if (
+        !keys.get(ix.programIdIndex)?.equals(program) ||
+        ix.data.length <= 1 ||
+        ix.data[0] !== 0 ||
+        !keys.get(ix.accountKeyIndexes[1])?.equals(market.rule)
+      ) return null;
+      return { wallet: keys.get(ix.accountKeyIndexes[0])?.toBase58() };
+    });
+  }
+
+  function settlementEvidence(market) {
+    return findReceipt(market.rule, 15, (ix, keys) => {
+      if (
+        !keys.get(ix.programIdIndex)?.equals(program) ||
+        ix.data.length !== 1 ||
+        ix.data[0] !== 1 ||
+        !keys.get(ix.accountKeyIndexes[0])?.equals(market.rule)
+      ) return null;
+      return {
+        wallet: keys.get(0)?.toBase58(),
+        priceAccount: keys.get(ix.accountKeyIndexes[3])?.toBase58(),
+      };
+    });
+  }
+
+  function claimEvidence(market) {
+    return findReceipt(market.market, CLAIM_HISTORY_LIMIT, (ix, keys, meta) => {
+      if (
+        !keys.get(ix.programIdIndex)?.equals(PREDICT) ||
+        !CLAIM_WINNINGS.every((byte, index) => ix.data[index] === byte) ||
+        !keys.get(ix.accountKeyIndexes[1])?.equals(market.market)
+      ) return null;
+      const collateralIndex = ix.accountKeyIndexes[8];
+      const findBalance = (balances) => balances?.find(
+        (balance) => balance.accountIndex === collateralIndex && balance.mint === COLLATERAL.toBase58(),
+      )?.uiTokenAmount.amount;
+      const after = findBalance(meta?.postTokenBalances);
+      if (after === undefined) return null;
+      const paid = BigInt(after) - BigInt(findBalance(meta?.preTokenBalances) ?? 0);
+      return paid > 0n ? { wallet: keys.get(ix.accountKeyIndexes[0])?.toBase58(), paid } : null;
+    });
+  }
+
+  async function settlementReceipt(market) {
+    return (await settlementEvidence(market))?.signature ?? null;
   }
 
   return {
@@ -355,5 +399,8 @@ export function createChain(rpc, resolverAddress) {
     claim,
     settle,
     settlementReceipt,
+    creationEvidence,
+    settlementEvidence,
+    claimEvidence,
   };
 }

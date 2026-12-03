@@ -921,6 +921,65 @@ dialog::backdrop {
   gap: 18px;
   align-items: start;
 }
+.verify-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.verify-controls label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.verify-controls select {
+  width: min(100%, 350px);
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--control-stroke);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+.verify-rules {
+  margin-bottom: 12px;
+}
+.verify-rules > div {
+  display: grid;
+  grid-template-columns: minmax(95px, 1fr) minmax(0, 1.4fr);
+  gap: 8px;
+  padding-block: 10px;
+  border-top: 1px solid var(--stroke);
+  font-size: 14px;
+}
+.verify-rules dt {
+  color: var(--muted);
+}
+.verify-rules dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.verify-wallet {
+  display: block;
+  margin-top: 4px;
+}
+.verify-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-size: 14px;
+}
+.verify-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#verify-independence + a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+}
 .docs-panel h2 {
   margin-bottom: 14px;
 }
@@ -1038,6 +1097,19 @@ dialog::backdrop {
     padding-block: 14px 2px;
   }
 }
+@media (max-width: 900px) {
+  .top-inner {
+    gap: 16px;
+  }
+  .top nav a {
+    padding-inline: 9px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .wallet-area {
+    gap: 8px;
+  }
+}
 @media (max-width: 760px) {
   .frame {
     width: calc(100% - 34px);
@@ -1138,6 +1210,14 @@ dialog::backdrop {
   }
   .position-stage {
     padding-block: 31px;
+  }
+}
+@media (max-width: 480px) {
+  .top nav a {
+    padding-inline: 8px;
+  }
+  .top nav svg {
+    display: none;
   }
 }
 @media (max-width: 372px) {
