@@ -849,13 +849,34 @@ details p {
 }
 footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   border-top: 1px solid var(--stroke);
   padding-block: 18px;
   font-size: 13px;
 }
 footer a {
   color: inherit;
+}
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-social {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.footer-social img {
+  object-fit: contain;
+  filter: brightness(0);
+}
+.footer-social:hover {
+  background: var(--soft);
 }
 dialog {
   max-width: min(420px, calc(100% - 32px));
