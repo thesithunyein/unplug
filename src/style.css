@@ -859,25 +859,6 @@ footer {
 footer a {
   color: inherit;
 }
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.footer-social {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-.footer-social img {
-  object-fit: contain;
-  filter: brightness(0);
-}
-.footer-social:hover {
-  background: var(--soft);
-}
 dialog {
   max-width: min(420px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
