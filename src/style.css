@@ -579,10 +579,12 @@ dialog h2 {
   min-width: 0;
 }
 .test-funds {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(68px, 29%);
+  grid-template-columns: minmax(0, 1fr) 76px auto;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  padding-block: 12px;
   background: linear-gradient(120deg, var(--white), var(--soft));
 }
 .test-funds p {
@@ -592,11 +594,13 @@ dialog h2 {
   line-height: 1.45;
 }
 .test-funds a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
+  justify-self: start;
   font-size: 14px;
-  font-weight: 650;
+  background: var(--white);
+}
+.test-funds a:hover {
+  border-color: #8daaff;
+  background: var(--soft);
 }
 .test-funds img,
 .positions-art {
@@ -607,6 +611,24 @@ dialog h2 {
 }
 .test-funds img {
   mask-image: radial-gradient(ellipse, #000 53%, transparent 73%);
+}
+@media (min-width: 761px) {
+  .trade-column:has(#order:not([hidden])) {
+    align-self: stretch;
+    grid-template-rows: auto 1fr;
+  }
+  .market-summary,
+  .market-summary .spot-chart {
+    display: flex;
+    flex-direction: column;
+  }
+  .market-summary {
+    align-self: stretch;
+  }
+  .market-summary .spot-chart,
+  .market-summary .spot-chart iframe {
+    flex: 1 0 auto;
+  }
 }
 .receipt-title {
   display: flex;
@@ -1052,6 +1074,14 @@ dialog::backdrop {
   .workspace,
   .docs-layout {
     grid-template-columns: 1fr;
+  }
+  .test-funds {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 8px;
+  }
+  .test-funds img {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
   .terms,
   .proof {
