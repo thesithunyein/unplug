@@ -10,8 +10,8 @@
     />
     <title>Unplug · SOL price markets</title>
     <link rel="icon" href="./unplug.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/index-CdNTFg20.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-sZMnbEtr.css">
+    <script type="module" crossorigin src="./assets/index-C5cyYnkH.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BINhibID.css">
   </head>
   <body>
     <aside class="top" aria-label="Unplug navigation">
@@ -89,23 +89,12 @@
             ></div>
           </details>
           <section id="market-notice" class="panel empty" aria-live="polite">
-            <svg
-              class="proof-icon"
-              width="44"
-              height="44"
-              viewBox="0 0 44 44"
-              fill="none"
-              aria-hidden="true"
-            >
-              <rect x="1" y="1" width="42" height="42" rx="12" fill="var(--soft)" />
-              <path
-                d="M12 29h7V17h6m3 0h4v-5m0 16h-5v5"
-                stroke="var(--accent)"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <span id="market-spinner" class="market-spinner" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.25" opacity=".2" />
+                <path d="M12 4a8 8 0 0 1 8 8" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" />
+              </svg>
+            </span>
             <h2 id="notice-title">Loading markets</h2>
             <p id="notice-text">Checking Solana devnet.</p>
           </section>
