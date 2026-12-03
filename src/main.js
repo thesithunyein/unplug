@@ -507,7 +507,7 @@ function showWallet() {
       label.textContent = name;
       const action = document.createElement("span");
       action.className = "wallet-action";
-      action.textContent = provider ? "Connect" : mobile ? "Open app ↗" : "Install ↗";
+      action.textContent = provider ? "Connect" : mobile ? "Open app" : "Install";
       option.append(logo, label, action);
       if (!provider) {
         if (mobile) option.href = `${browse}${destination}?ref=${referrer}`;
