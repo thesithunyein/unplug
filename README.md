@@ -1,61 +1,211 @@
-# Unplug
+<p align="center">
+  <a href="https://unplug.bond/">
+    <img src="public/unplug.svg" width="88" height="88" alt="Unplug logo">
+  </a>
+</p>
 
-[Open Unplug](https://unplug.bond/) · [Docs](https://unplug.bond/#docs)
+<h1 align="center">Unplug</h1>
 
-Unplug lets SOL traders buy a binary price outcome and claim a payout even if the market creator goes offline. A market commits to a SOL/USD strike and observation time. An independent caller can submit a verified Pyth update after that time. The resolver derives the result and signs the resolution transaction to PREDICT.
+<p align="center">Trade SOL price outcomes that can settle even if the market creator goes offline.</p>
 
-The app connects to the [Unplug resolver on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) by default. The first [PREDICT market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) was [created and seeded through the resolver](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet).
+<p align="center">
+  <a href="https://unplug.bond/"><img alt="Live app at unplug.bond" src="https://img.shields.io/badge/Live%20app-unplug.bond-2658eb?style=flat-square"></a>
+  <a href="https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet"><img alt="Solana devnet" src="https://img.shields.io/badge/Solana-Devnet-081435?style=flat-square"></a>
+  <a href="https://predict-pm-amm.dev/"><img alt="PREDICT pm-AMM" src="https://img.shields.io/badge/PREDICT-pm--AMM-2658eb?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-081435?style=flat-square"></a>
+</p>
 
-An isolated trader confirmed both a [No swap](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) and a [Yes swap](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) using test mUSDC. Oracle settlement and winning-share redemption still need a signed historical report and a verified transaction run.
+<p align="center">
+  <a href="https://unplug.bond/#markets">Markets</a> ·
+  <a href="https://unplug.bond/#positions">Positions</a> ·
+  <a href="https://unplug.bond/#docs">Docs</a> ·
+  <a href="#on-chain-evidence">On-chain evidence</a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
 
-The [SOL reference panel](https://unplug.bond/#markets) reads the [sponsored Pyth account on Solana mainnet](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE). It shows a current reference independently from the historical update that determines a devnet market payout. The Solana mark identifies the underlying asset and is reproduced unaltered from the [official Solana repository](https://github.com/solana-foundation/solana-com/blob/main/apps/web/public/src/img/branding/solanaLogoMark.svg). See the [Solana brand guidelines](https://solana.com/branding).
+> **Solana devnet.** Orders use test mUSDC. The quote and trade flow is live. Oracle settlement and a winning-share claim still need end-to-end transaction proof.
 
-The subsequent [SOL $73 market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) recorded real [Yes](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) and [No](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) trades. The [SOL $73.50 market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) provides a longer test trading window.
+## The problem
 
-The Bull/Bear ticket maps to PREDICT's Yes/No outcome tokens. Bull wins at or above the strike and Bear wins below it. The new [SOL $71 market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) has a confirmed [Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) and [Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet). The [TradingView chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN) displays Kraken spot data. Unplug settles from the committed Pyth observation.
+A prediction market can accept trades while still relying on a designated authority to publish the result. If that authority stops responding, traders can hold winning shares with no confirmed outcome to claim against.
 
-## Run the app
+## What Unplug is
 
-Use Node 24. Run `npm ci` and `npm run dev`. Copy `.env.example` to `.env.local` if you want to override the default RPC or program. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.
+Unplug is a SOL strike market and settlement resolver built on PREDICT pm-AMM. Each market records its strike, trading cutoff, observation time, and acceptable oracle window on-chain. Anyone can submit a qualifying Pyth SOL/USD update. The Unplug resolver checks it, determines Bull or Bear, and uses a program-derived address (PDA) to authorize PREDICT settlement.
+
+PREDICT supplies the binary market, outcome-token swaps, liquidity, and redemption. Unplug adds the price and timing rule that governs settlement. The same outcome tokens flow from purchase through claim.
+
+## How it works
+
+1. **Pick a side.** Open [Markets](https://unplug.bond/#markets) and select Bull or Bear. Bull wins at or above the strike. Bear wins below it.
+2. **Review and trade.** Enter test mUSDC to see the fee, minimum shares, and estimated gross payout. Connect a funded devnet wallet and sign to buy.
+3. **Settle.** After observation, an independent wallet can submit the verified Pyth update in the settlement receipt. The resolver records the verified price and result in the same transaction that settles the PREDICT market.
+4. **Claim.** After settlement, a wallet holding the winning side can claim through [Positions](https://unplug.bond/#positions). Each winning share pays 1 test mUSDC.
+
+The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN) and the [Pyth mainnet reference](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE) help traders track SOL. The verified historical Pyth update for the market's observation time determines payout.
+
+## On-chain evidence
+
+| Evidence | Verification |
+| --- | --- |
+| Resolver | [Executable program on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) |
+| SOL $100 strike | [Market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) · [Creation and liquidity](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet) · [Bull](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) |
+| SOL $73 strike | [Market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) · [Bull](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) |
+| SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
+| SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
+| Settlement and payout | Awaiting a verified settlement transaction and a separate winning-wallet claim |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser and wallet"]
+    UI["Unplug frontend"]
+    Wallet["Phantom or Solflare"]
+    UI -->|"Request signature"| Wallet
+  end
+
+  subgraph Live["Reference data"]
+    Kraken["Kraken spot chart"]
+    Feed["Pyth mainnet reference"]
+  end
+
+  subgraph Devnet["Solana devnet"]
+    Pool["PREDICT pm-AMM"]
+    Rule["Unplug rule PDA"]
+    Resolver["Unplug resolver"]
+    Receipt["Settlement state"]
+    Receiver["Verified Pyth update account"]
+    Resolver -->|"Read committed rule"| Rule
+    Resolver -->|"Check SOL/USD update"| Receiver
+    Resolver -->|"Resolve with authority PDA"| Pool
+    Resolver -->|"Record price and winner in the rule PDA"| Receipt
+  end
+
+  Kraken -.->|"Chart"| UI
+  Feed -.->|"Reference price"| UI
+  UI -->|"Read market, quotes, and shares"| Pool
+  Wallet -->|"Sign trade or claim"| Pool
+  Caller["Independent settlement caller"] -->|"Submit update account"| Resolver
+  Hermes["Pyth Hermes historical report"] -->|"Verify and post via Pyth Receiver"| Receiver
+  Receipt -->|"Read result"| UI
+```
+
+### Settlement sequence
+
+```mermaid
+sequenceDiagram
+  participant C as Market creator
+  participant U as Unplug resolver
+  participant M as PREDICT pm-AMM
+  participant T as Trader
+  participant S as Independent caller
+  participant P as Pyth Receiver
+
+  C->>U: Set strike, cutoff, observation, and update window
+  U->>M: Create market with PDA as settlement authority
+  T->>M: Buy Bull or Bear before cutoff
+  Note over C,S: The creator can go offline once the market exists
+  S->>P: Post signed historical SOL/USD update
+  S->>U: Submit the verified update account
+  U->>P: Read verified update and timestamps
+  alt Update meets the committed rule
+    U->>M: Resolve the winner using the authority PDA
+    Note over U,M: Resolution and receipt are written atomically
+    T->>M: Claim with the winning shares
+  else Update is missing or ineligible
+    Note over U,T: Market stays pending until a qualifying update is supplied
+  end
+```
+
+The resolver checks account ownership, the SOL/USD feed, full verification, and the publication boundaries. An eligible update satisfies `previous_publish_time < observation <= publish_time <= observation + window` and cannot be future-dated. The strike comparison uses integer arithmetic.
+
+## Run locally
+
+Use Node.js 24 or later and npm.
 
 ```sh
+git clone https://github.com/thesithunyein/unplug.git
+cd unplug
 npm ci
+npm run dev
+```
+
+The default configuration uses the public Solana devnet RPC and deployed Unplug resolver. Copy [`.env.example`](.env.example) to `.env.local` to override the RPC or resolver. Frontend `VITE_*` values are public.
+
+```sh
 npm test
 npm run build
-```
-
-The app discovers rule accounts from the configured resolver and checks that each rule matches the related PREDICT market, authority and collateral mint. It shows the swap estimate and minimum output before the wallet prompt, reads outcome token balances directly, then links to confirmed transactions. The production frontend uses no practice wallet, generated prices, or simulated receipts.
-
-## Build the settlement program
-
-```sh
 cargo test --manifest-path resolver/Cargo.toml --locked
-cd resolver
-cargo build-sbf -- --locked
-solana program deploy --url devnet target/deploy/unplug_resolver.so
 ```
 
-The program is devnet-only by design. It creates a PREDICT binary market through a program-derived authority, and the rule account records the strike in USD micro-units, trading cutoff, observation timestamp and maximum delay. Only the rule and authority PDAs for that market can settle it. The resolver checks the Pyth Receiver account owner, discriminator, full verification, fixed SOL/USD feed, and the price update’s current and previous publication timestamps. It uses integer arithmetic for the strike comparison and writes the result and price in the same transaction as PREDICT settlement.
+### Reproduce a devnet market
 
-## Reproduce one market
+Use distinct devnet wallets for the creator, trader, and settlement caller. Fund them with devnet SOL for fees and get test mUSDC for seed liquidity and trading from the [PREDICT devnet app](https://pm-amm-devnet.vercel.app/). Keep keypair files outside the repository.
 
-Use disposable devnet wallets outside the repository. Fund the creator and trader with devnet SOL and the [PREDICT mUSDC faucet](https://predict-pm-amm.dev/hackathon.md). Supply a cutoff at least 315 seconds in the future and an observation time after cutoff. The second wallet used for settlement needs test SOL and can be unrelated to the creator.
+Supply timestamps in Unix seconds. Set the cutoff at least 315 seconds ahead and observation 1–3,600 seconds after cutoff. Use the market address returned by `create`.
 
 ```sh
-node ops/devnet.cjs create /path/to/builder-keypair.json PROGRAM_ID 100.00 CUTOFF_UNIX OBSERVATION_UNIX 20
-node ops/devnet.cjs buy /path/to/trader-keypair.json MARKET_ADDRESS yes 1
-# After the observation time, from a different wallet with PYTH_API_KEY in its environment:
-node ops/devnet.cjs settle /path/to/other-keypair.json PROGRAM_ID MARKET_ADDRESS
-# If the trader holds the winning side:
-node ops/devnet.cjs claim /path/to/trader-keypair.json MARKET_ADDRESS
+node ops/devnet.cjs create /path/to/creator.json PROGRAM_ID 71.00 CUTOFF_UNIX OBSERVATION_UNIX 20
+node ops/devnet.cjs buy /path/to/trader.json MARKET_ADDRESS yes 1
+# After observation, using a wallet unrelated to the creator
+node ops/devnet.cjs settle /path/to/caller.json PROGRAM_ID MARKET_ADDRESS
+# From a wallet with winning shares after settlement
+node ops/devnet.cjs claim /path/to/trader.json MARKET_ADDRESS
 ```
 
-The [historical Hermes endpoint](https://docs.pyth.network/api-reference/hermes/price-updates-at-time) requires a Pyth API key. Set `PYTH_API_KEY` only in the CLI environment, or append the path to a signed Hermes response JSON as the final settlement argument. You can also submit an existing fully verified Pyth update account from the market receipt panel. A missing qualifying update leaves the market pending. The PREDICT binary market path has no buyer refund in this implementation. The resolver upgrade authority is another trust dependency until it is removed or explicitly governed. Complete a devnet proof and review the settlement failure path before considering a real-money deployment.
+For the settlement command, supply `PYTH_API_KEY` in the CLI environment for the [historical Hermes API](https://docs.pyth.network/api-reference/hermes/price-updates-at-time), or append a signed Hermes response JSON path as the final argument for `settle`. The web app accepts an existing, fully verified Pyth update account in the settlement receipt.
 
-## Project dependencies
+To build a separate resolver deployment, run `cargo build-sbf --locked` from `resolver/` with the Solana SBF toolchain, then deploy `target/deploy/unplug_resolver.so` to devnet and set `VITE_RESOLVER_PROGRAM` to its address.
 
-- [PREDICT devnet kit](https://predict-pm-amm.dev/hackathon.md) and [program reference](https://github.com/sparkfun-labs/pm-amm/blob/main/doc/api-reference.md)
-- [Pyth price updates on Solana](https://docs.pyth.network/pro/use-prices-on-blockchain/solana) and [Pyth Core update schema](https://github.com/solana-foundation/surfpool/blob/main/crates/core/src/scenarios/protocols/pyth/v2/idl.json)
+## Project structure
+
+```text
+unplug/
+├── index.html                Markets, trade ticket, Positions, and Docs
+├── src/
+│   ├── main.js               Market, order, wallet, and Positions UI
+│   ├── chain.js              Market discovery and Solana transactions
+│   ├── amounts.js            Amount parsing and price formatting
+│   ├── predict-quotes.ts     PREDICT swap quote helper
+│   ├── reference.js          Pyth mainnet reference price
+│   └── style.css             Workspace styles
+├── resolver/
+│   ├── src/lib.rs            Market creation, oracle verification, resolution
+│   ├── Cargo.toml
+│   └── Cargo.lock
+├── ops/devnet.cjs             Devnet create, buy, settle, and claim commands
+├── test/amounts.test.js       Frontend amount and price precision tests
+├── public/
+│   ├── unplug.svg            Unplug mark and favicon
+│   ├── solana-mark.svg        Solana asset mark
+│   ├── phantom.svg            Phantom wallet mark
+│   ├── solflare.svg           Solflare wallet mark
+│   ├── glass-bars.jpg         Test funds illustration
+│   └── glass-shares.jpg       Empty Positions illustration
+├── .env.example              Public frontend configuration
+├── .gitignore
+├── vite.config.js
+├── package.json
+├── package-lock.json
+├── brand.md
+├── README.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── LICENSE
+└── THIRD_PARTY_LICENSE.txt
+```
+
+## Security and contributions
+
+Report vulnerabilities through GitHub's [private advisory form](https://github.com/thesithunyein/unplug/security/advisories/new). See the [security policy](SECURITY.md) for scope and current limitations. Use [GitHub Issues](https://github.com/thesithunyein/unplug/issues) for ordinary bugs and feature requests.
+
+For a pull request, describe the behavior change and include the checks you ran. Devnet changes benefit from Explorer links that let reviewers verify the result. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## License and credits
+
+Unplug's original source code and documentation are under the [MIT License](LICENSE). The PREDICT quote helper retains its [upstream MIT notice](THIRD_PARTY_LICENSE.txt). Logos and other visual assets are outside the software license. See [brand notes](brand.md) for asset sources.
+
+- [PREDICT pm-AMM devnet kit](https://predict-pm-amm.dev/hackathon.md) and [program reference](https://github.com/sparkfun-labs/pm-amm/blob/main/doc/api-reference.md)
+- [Pyth price updates on Solana](https://docs.pyth.network/pro/use-prices-on-blockchain/solana)
 - [Solana PDA signing](https://solana.com/developers/docs/core/cpi/cpi-with-pda)
-
-The PREDICT quote helper in `src/predict-quotes.ts` is from the PREDICT developer kit. Its upstream MIT notice is in `THIRD_PARTY_LICENSE.txt`.
