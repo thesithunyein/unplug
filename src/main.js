@@ -162,6 +162,7 @@ function renderMarket() {
   el["market-explorer"].href = accountUrl(market.market);
   el.order.hidden = lastStatus !== "Open";
   el["test-funds"].hidden = el.order.hidden;
+  el["jump-to-trade"].hidden = el.order.hidden;
   el["trade-closed"].hidden = !el.order.hidden;
   el["ticket-title"].textContent = el.order.hidden ? "Trading closed" : "Trade";
   el["trade-closed"].textContent = market.winner
@@ -449,24 +450,46 @@ function showWallet() {
     choices.append(disconnect);
   } else {
     feedback(el["wallet-status"], "Choose a Solana wallet.");
-    for (const [name, provider, homepage] of [
-      ["Phantom", window.phantom?.solana, "https://phantom.com/download"],
-      ["Solflare", window.solflare, "https://solflare.com/download"],
+    const mobile =
+      /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    const app = location.origin + location.pathname;
+    const destination = encodeURIComponent(app + location.hash);
+    const referrer = encodeURIComponent(app);
+    for (const [name, icon, provider, homepage, browse] of [
+      [
+        "Phantom", "phantom.svg", window.phantom?.solana,
+        "https://phantom.com/download", "https://phantom.com/ul/browse/",
+      ],
+      [
+        "Solflare", "solflare.svg", window.solflare,
+        "https://www.solflare.com/download/", "https://solflare.com/ul/v1/browse/",
+      ],
     ]) {
+      const option = document.createElement(provider ? "button" : "a");
+      option.className = "wallet-option";
+      const logo = document.createElement("img");
+      logo.src = import.meta.env.BASE_URL + icon;
+      logo.alt = "";
+      logo.width = logo.height = 34;
+      const label = document.createElement("span");
+      label.textContent = name;
+      const action = document.createElement("span");
+      action.className = "wallet-action";
+      action.textContent = provider ? "Connect" : mobile ? "Open app ↗" : "Install ↗";
+      option.append(logo, label, action);
       if (!provider) {
-        const install = document.createElement("a");
-        install.className = "button quiet";
-        install.textContent = `Get ${name} ↗`;
-        install.href = homepage;
-        install.target = "_blank";
-        install.rel = "noopener noreferrer";
-        choices.append(install);
+        if (mobile) option.href = `${browse}${destination}?ref=${referrer}`;
+        else {
+          option.href = homepage;
+          option.target = "_blank";
+          option.rel = "noopener noreferrer";
+        }
+        choices.append(option);
         continue;
       }
-      const connect = document.createElement("button");
-      connect.className = "button secondary";
-      connect.textContent = name;
-      connect.addEventListener("click", async () => {
+      option.type = "button";
+      option.addEventListener("click", async () => {
         const buttons = [...choices.querySelectorAll("button")];
         buttons.forEach((button) => {
           button.disabled = true;
@@ -506,23 +529,26 @@ function showWallet() {
           });
         }
       });
-      choices.append(connect);
+      choices.append(option);
     }
   }
   el["wallet-dialog"].showModal();
 }
 
 function navigate() {
-  const positions = location.hash === "#positions";
-  el.markets.hidden = positions;
-  el.positions.hidden = !positions;
-  for (const target of ["markets", "positions"]) {
-    const nav = document.querySelector(`nav [href="#${target}"]`);
-    if ((target === "positions") === positions)
-      nav.setAttribute("aria-current", "page");
-    else nav.removeAttribute("aria-current");
+  const pages = ["markets", "positions", "docs"];
+  const route = location.hash.slice(1);
+  const current = pages.includes(route) ? route : "markets";
+  for (const target of pages) {
+    const active = target === current;
+    el[target].hidden = !active;
+    const link = document.querySelector(`.top nav [href="#${target}"]`);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
-  if (positions) void loadPositions();
+  const titles = { markets: "SOL price markets", positions: "Positions", docs: "Docs" };
+  document.title = `Unplug · ${titles[current]}`;
+  if (current === "positions") void loadPositions();
 }
 
 el.order.addEventListener("submit", handleOrder);
@@ -532,6 +558,7 @@ el.order.addEventListener("input", () => {
 });
 el.wallet.addEventListener("click", showWallet);
 el["positions-connect"].addEventListener("click", showWallet);
+el["jump-to-trade"].addEventListener("click", () => el["ticket-title"].focus());
 el.reload.addEventListener("click", () => load());
 el["position-refresh"].addEventListener("click", () =>
   load({ keepFeedback: true }),

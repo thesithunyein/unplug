@@ -13,21 +13,31 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="top">
+    <aside class="top" aria-label="Unplug navigation">
       <div class="frame top-inner">
         <a href="#markets" class="brand"
           ><img src="/unplug.svg" alt="" width="34" height="34" />unplug</a
         >
         <nav aria-label="Workspace">
-          <a href="#markets" aria-current="page">Markets</a
-          ><a href="#positions">Positions</a>
+          <a href="#markets" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/></svg>
+            Markets
+          </a>
+          <a href="#positions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16m-8 0v2"/></svg>
+            Positions
+          </a>
+          <a href="#docs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V5a2 2 0 0 1 2-2h10v16H8a2 2 0 1 0 0 4h10M9 8h6m-6 4h4" transform="translate(0 -1)"/></svg>
+            Docs
+          </a>
         </nav>
         <div class="wallet-area">
           <span class="network" aria-label="Solana devnet">Devnet</span
           ><button id="wallet" class="button primary">Connect wallet</button>
         </div>
       </div>
-    </header>
+    </aside>
     <main id="main">
       <div id="markets">
         <div class="stage">
@@ -107,6 +117,9 @@
                   <p id="observation"></p>
                 </div>
               </div>
+              <button id="jump-to-trade" class="button secondary" type="button" hidden>
+                Go to trade
+              </button>
               <details>
                 <summary>Market rule</summary>
                 <dl class="terms">
@@ -129,9 +142,29 @@
                 >
               </details>
             </section>
+            <section class="panel spot-chart" aria-labelledby="spot-chart-title">
+              <header class="chart-heading">
+                <div>
+                  <h2 id="spot-chart-title">SOL/USD spot</h2>
+                  <p>Kraken chart · Pyth sets the result</p>
+                </div>
+                <a
+                  href="https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Full chart ↗</a
+                >
+              </header>
+              <iframe
+                id="spot-chart-frame"
+                title="TradingView candlestick chart for SOL/USD on Kraken"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            </section>
             <div class="trade-column">
               <section class="panel ticket" aria-labelledby="ticket-title">
-                <h2 id="ticket-title">Trade</h2>
+                <h2 id="ticket-title" tabindex="-1">Trade</h2>
                 <form id="order">
                   <fieldset class="outcomes">
                     <legend class="sr-only">Outcome</legend>
@@ -228,6 +261,70 @@
                 </form>
                 <p id="trade-closed" hidden>Trading is closed for this market.</p>
               </section>
+              <section class="panel receipt" aria-labelledby="receipt-title">
+                <div class="receipt-title">
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M7 6h14v16l-3-2-4 2-4-2-3 2V6Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M10 11h8m-8 4h5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <h2 id="receipt-title">Settlement receipt</h2>
+                </div>
+                <dl class="proof">
+                  <div>
+                    <dt>Strike</dt>
+                    <dd id="proof-strike"></dd>
+                  </div>
+                  <div>
+                    <dt>Verified price</dt>
+                    <dd id="proof-price"></dd>
+                  </div>
+                  <div>
+                    <dt>Result</dt>
+                    <dd id="proof-result"></dd>
+                  </div>
+                </dl>
+                <p id="proof-status" class="feedback" role="status"></p>
+                <a id="proof-link" target="_blank" rel="noopener noreferrer" hidden
+                  >View settlement transaction ↗</a
+                >
+                <form id="settle" hidden>
+                  <details>
+                    <summary>Submit a verified price update</summary>
+                    <label class="field-label" for="price-account"
+                      >Pyth price update account</label
+                    ><input
+                      id="price-account"
+                      name="price-account"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                    /><button
+                      id="settle-button"
+                      class="button secondary"
+                      type="submit"
+                    >
+                      Settle market
+                    </button>
+                  </details>
+                </form>
+              </section>
               <aside
                 id="test-funds"
                 class="panel test-funds"
@@ -254,90 +351,6 @@
                 />
               </aside>
             </div>
-            <section class="panel spot-chart" aria-labelledby="spot-chart-title">
-              <header class="chart-heading">
-                <div>
-                  <h2 id="spot-chart-title">SOL/USD spot</h2>
-                  <p>Kraken chart · Pyth sets the result</p>
-                </div>
-                <a
-                  href="https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Full chart ↗</a
-                >
-              </header>
-              <iframe
-                id="spot-chart-frame"
-                title="TradingView candlestick chart for SOL/USD on Kraken"
-                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                referrerpolicy="strict-origin-when-cross-origin"
-              ></iframe>
-            </section>
-            <section class="panel receipt" aria-labelledby="receipt-title">
-              <div class="receipt-title">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M7 6h14v16l-3-2-4 2-4-2-3 2V6Z"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M10 11h8m-8 4h5"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                  />
-                </svg>
-                <h2 id="receipt-title">Settlement receipt</h2>
-              </div>
-              <dl class="proof">
-                <div>
-                  <dt>Strike</dt>
-                  <dd id="proof-strike"></dd>
-                </div>
-                <div>
-                  <dt>Verified price</dt>
-                  <dd id="proof-price"></dd>
-                </div>
-                <div>
-                  <dt>Result</dt>
-                  <dd id="proof-result"></dd>
-                </div>
-              </dl>
-              <p id="proof-status" class="feedback" role="status"></p>
-              <a id="proof-link" target="_blank" rel="noopener noreferrer" hidden
-                >View settlement transaction ↗</a
-              >
-              <form id="settle" hidden>
-                <details>
-                  <summary>Submit a verified price update</summary>
-                  <label class="field-label" for="price-account"
-                    >Pyth price update account</label
-                  ><input
-                    id="price-account"
-                    name="price-account"
-                    type="text"
-                    autocomplete="off"
-                    spellcheck="false"
-                    required
-                  /><button
-                    id="settle-button"
-                    class="button secondary"
-                    type="submit"
-                  >
-                    Settle market
-                  </button>
-                </details>
-              </form>
-            </section>
           </section>
         </div>
       </div>
@@ -378,9 +391,58 @@
           </div>
         </div>
       </section>
+      <section id="docs" hidden>
+        <div class="stage">
+          <div class="frame page-head position-stage">
+            <h1>Docs</h1>
+            <p>Trade, check a result, and claim your payout.</p>
+          </div>
+        </div>
+        <div class="frame market-body docs-layout">
+          <section class="panel docs-panel" aria-labelledby="quick-start">
+            <h2 id="quick-start">How it works</h2>
+            <ol class="steps">
+              <li>
+                <h3>Fund your wallet</h3>
+                <p>Connect Phantom or Solflare. You’ll need devnet SOL for fees and test mUSDC to buy shares.</p>
+                <a href="https://pm-amm-devnet.vercel.app/" target="_blank" rel="noopener noreferrer">Get test mUSDC ↗</a>
+              </li>
+              <li>
+                <h3>Pick Bull or Bear</h3>
+                <p>Bull wins at or above the strike. Bear wins below it. Review the fee and minimum shares before signing.</p>
+                <a href="#markets">Open markets</a>
+              </li>
+              <li>
+                <h3>Claim after settlement</h3>
+                <p>Check the settlement receipt, then open Positions. Each winning share pays 1 test mUSDC.</p>
+                <a href="#positions">View positions</a>
+              </li>
+            </ol>
+          </section>
+          <section class="panel docs-panel" aria-labelledby="faq">
+            <h2 id="faq">Common questions</h2>
+            <details>
+              <summary>Which price decides the outcome?</summary>
+              <p>The market rule fixes the strike and observation time. The resolver uses the first eligible verified Pyth SOL/USD update in that market’s observation window. The Kraken chart is for reference.</p>
+            </details>
+            <details>
+              <summary>Who can settle a market?</summary>
+              <p>Anyone can submit a qualifying Pyth update. While the update is missing, settlement stays pending and payouts are unavailable. This flow has no buyer refund.</p>
+            </details>
+            <details>
+              <summary>Can I trade with real USDC?</summary>
+              <p>Unplug runs on Solana devnet and uses test mUSDC. The SOL/USD reference comes from Pyth on mainnet.</p>
+            </details>
+            <details>
+              <summary>Where can I verify a result?</summary>
+              <p>Open the market’s settlement receipt for the verified price, result, and transaction link when available.</p>
+            </details>
+          </section>
+        </div>
+      </section>
     </main>
     <footer class="frame">
-      <span>Unplug</span><span>Devnet · Test mUSDC</span>
+      <a href="#docs">Docs</a><span>Solana devnet · Test mUSDC</span>
     </footer>
     <dialog id="wallet-dialog" aria-labelledby="wallet-title">
       <form method="dialog" class="dialog-top">

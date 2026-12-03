@@ -244,12 +244,25 @@ dl {
   gap: 6px;
 }
 .top nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 11px 14px;
   text-decoration: none;
   line-height: 22px;
   color: var(--on-navy);
   font-weight: 600;
   border-radius: 999px;
+}
+.top nav svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .top nav a:hover,
 .top nav a[aria-current] {
@@ -378,7 +391,8 @@ footer {
 }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(288px, 1fr);
+  grid-template-rows: max-content 1fr;
   gap: 18px;
   align-items: start;
 }
@@ -418,6 +432,9 @@ dialog h2 {
   color: var(--accent);
   font-size: 14px;
   font-weight: 650;
+}
+#jump-to-trade {
+  display: none;
 }
 .terms,
 .proof {
@@ -490,8 +507,19 @@ dialog h2 {
 .test-funds img {
   mask-image: radial-gradient(ellipse, #000 53%, transparent 73%);
 }
-.receipt {
+.workspace .spot-chart {
   grid-column: 1;
+  grid-row: 2;
+}
+@media (min-width: 761px) {
+  .workspace .spot-chart {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .spot-chart iframe {
+    flex: 1 0 402px;
+  }
 }
 .receipt-title {
   display: flex;
@@ -505,6 +533,13 @@ dialog h2 {
 .receipt .feedback {
   min-height: 0;
   margin: 6px 0;
+}
+.receipt .proof {
+  margin-top: 17px;
+  gap: 8px;
+}
+.receipt .proof dt {
+  white-space: normal;
 }
 .receipt a,
 .ticket a {
@@ -698,8 +733,12 @@ footer {
   padding-block: 18px;
   font-size: 13px;
 }
+footer a {
+  color: inherit;
+}
 dialog {
   max-width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
   width: 100%;
   padding: 22px;
   border: 1px solid var(--stroke);
@@ -715,12 +754,47 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+}
+#wallet-status {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#wallet-status[data-error] {
+  color: var(--error);
 }
 #wallet-options {
   display: grid;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 16px;
+}
+.wallet-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wallet-option:hover {
+  background: var(--soft);
+  border-color: #8daaff;
+}
+.wallet-option img {
+  display: block;
+  object-fit: contain;
+}
+.wallet-action {
+  color: var(--accent-dark);
+  font-size: 13px;
 }
 .wallet-funds {
   display: inline-flex;
@@ -731,6 +805,129 @@ dialog::backdrop {
 }
 .market-summary .terms {
   margin-top: 0;
+}
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.docs-panel h2 {
+  margin-bottom: 14px;
+}
+.docs-panel details {
+  border-top: 1px solid var(--stroke);
+  padding-block: 4px;
+}
+.docs-panel details p {
+  padding-bottom: 10px;
+}
+.steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding-left: 24px;
+}
+.steps li {
+  padding-left: 6px;
+}
+.steps li::marker {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.steps h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.steps p {
+  color: var(--muted);
+  line-height: 1.48;
+}
+.steps a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (min-width: 960px) {
+  body {
+    display: grid;
+    grid-template-columns: clamp(174px, 16vw, 220px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .top {
+    position: sticky;
+    top: 16px;
+    grid-row: 1 / -1;
+    height: calc(100dvh - 32px);
+    min-height: 320px;
+    width: 100%;
+    border-radius: 22px;
+    border: 1px solid #213d78;
+    background: linear-gradient(170deg, #163772, var(--navy) 76%);
+  }
+  .top-inner {
+    width: 100%;
+    height: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 30px;
+    padding: 21px 13px 15px;
+  }
+  .brand {
+    padding-inline: 7px;
+  }
+  .top nav,
+  .wallet-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .top nav a {
+    border-radius: 12px;
+    padding-inline: 10px;
+  }
+  .top nav a[aria-current] {
+    background: #244780;
+    box-shadow: inset 0 0 0 1px #4568a0;
+  }
+  .wallet-area {
+    margin: auto 0 0;
+    gap: 9px;
+    padding-top: 13px;
+    border-top: 1px solid #354b76;
+  }
+  .network {
+    padding-inline: 8px;
+  }
+  .wallet-area .button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  main,
+  footer {
+    grid-column: 2;
+  }
+  main {
+    border: 1px solid var(--stroke);
+    border-radius: 22px;
+    background: #f7f9fd;
+  }
+  main > :not([hidden]) > .stage {
+    border-radius: 21px 21px 0 0;
+  }
+  main .frame,
+  footer.frame {
+    width: calc(100% - 42px);
+    max-width: 1380px;
+  }
+  footer {
+    border-top: 0;
+    padding-block: 14px 2px;
+  }
 }
 @media (max-width: 760px) {
   .frame {
@@ -748,6 +945,15 @@ dialog::backdrop {
     order: 2;
     width: 100%;
   }
+  .top nav a {
+    padding-inline: clamp(8px, 3vw, 14px);
+    gap: 5px;
+    font-size: 14px;
+  }
+  .top nav svg {
+    width: 16px;
+    height: 16px;
+  }
   .wallet-area {
     margin-left: 0;
     gap: 8px;
@@ -756,11 +962,15 @@ dialog::backdrop {
     font-size: 14px;
     padding-inline: 10px;
   }
-  .workspace {
+  .workspace,
+  .docs-layout {
     grid-template-columns: 1fr;
   }
+  .workspace {
+    grid-template-rows: none;
+  }
   .trade-column,
-  .receipt {
+  .workspace .spot-chart {
     grid-column: auto;
     grid-row: auto;
   }
@@ -776,6 +986,10 @@ dialog::backdrop {
   }
   .empty {
     min-height: 220px;
+  }
+  #jump-to-trade {
+    display: inline-flex;
+    margin-top: 12px;
   }
 }
 @media (max-width: 620px) {
