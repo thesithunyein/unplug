@@ -127,23 +127,44 @@ function renderList() {
   const open = openMarkets.length;
   el["market-availability"].hidden = markets.length === 0;
   el["market-availability"].textContent = open
-    ? `${open} open ${open === 1 ? "market" : "markets"} · Devnet`
-    : "No open markets · Devnet";
+    ? `${open} open ${open === 1 ? "market" : "markets"}`
+    : "No open markets";
   el["market-list"].hidden =
     !open || (open === 1 && market?.id === openMarkets[0].id);
   el["market-history"].hidden = !pastMarkets.length;
-  const buttonFor = (item) => {
+  const history = el["market-history"];
+  const buttonFor = (item, inHistory = false) => {
     const button = document.createElement("button");
+    const strike = priceAt(item.strike, -6);
+    const label = status(item);
     button.type = "button";
-    button.className = "button secondary";
-    button.textContent = `${priceAt(item.strike, -6)} · ${status(item)}`;
+    if (inHistory) {
+      button.className = "history-option";
+      const price = document.createElement("span");
+      price.textContent = strike;
+      const state = document.createElement("span");
+      state.className = "history-status";
+      state.textContent = label === "Waiting for verified price" ? "Price pending" : label;
+      button.append(price, state);
+    } else {
+      button.className = "button secondary";
+      button.textContent = `${strike} · ${label}`;
+    }
     button.setAttribute("aria-pressed", String(item.id === market?.id));
     button.disabled = pending;
-    button.addEventListener("click", () => selectMarket(item));
+    button.addEventListener("click", () => {
+      if (inHistory) {
+        history.open = false;
+        history.querySelector("summary").focus();
+      }
+      selectMarket(item);
+    });
     return button;
   };
-  el["market-list"].replaceChildren(...openMarkets.map(buttonFor));
-  el["past-market-list"].replaceChildren(...pastMarkets.map(buttonFor));
+  el["market-list"].replaceChildren(...openMarkets.map((item) => buttonFor(item)));
+  el["past-market-list"].replaceChildren(
+    ...pastMarkets.map((item) => buttonFor(item, true)),
+  );
 }
 
 function renderMarket() {
@@ -563,6 +584,17 @@ el.wallet.addEventListener("click", showWallet);
 el["positions-connect"].addEventListener("click", showWallet);
 el["jump-to-trade"].addEventListener("click", () => el["ticket-title"].focus());
 el.reload.addEventListener("click", () => load());
+const marketHistory = el["market-history"];
+marketHistory.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !marketHistory.open) return;
+  event.preventDefault();
+  marketHistory.open = false;
+  marketHistory.querySelector("summary").focus();
+});
+document.addEventListener("click", (event) => {
+  if (marketHistory.open && !marketHistory.contains(event.target))
+    marketHistory.open = false;
+});
 el["position-refresh"].addEventListener("click", () =>
   load({ keepFeedback: true }),
 );
