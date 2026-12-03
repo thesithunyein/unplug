@@ -40,7 +40,7 @@
             <section class="reference" aria-labelledby="reference-title">
               <div class="reference-identity">
                 <span class="asset-mark"
-                  ><img src="/solana-mark.svg" alt="" width="25" height="25"
+                  ><img src="/solana-mark.svg" alt="" width="28" height="28"
                 /></span>
                 <div>
                   <h2 id="reference-title">SOL/USD</h2>
@@ -129,104 +129,131 @@
                 >
               </details>
             </section>
-            <section class="panel ticket" aria-labelledby="ticket-title">
-              <h2 id="ticket-title">Trade</h2>
-              <form id="order">
-                <fieldset class="outcomes">
-                  <legend class="sr-only">Outcome</legend>
-                  <label
-                    ><input type="radio" name="side" value="yes" checked /><span
-                      ><svg
-                        viewBox="0 0 20 20"
-                        width="16"
-                        height="16"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M4 14l5-5 3 3 4-6m-5 0h5v5"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                      Bull <small>At or above</small
-                      ><b id="bull-price" class="side-price">—</b></span
-                    ></label
-                  ><label
-                    ><input type="radio" name="side" value="no" /><span
-                      ><svg
-                        viewBox="0 0 20 20"
-                        width="16"
-                        height="16"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M4 6l5 5 3-3 4 6m-5 0h5V9"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                      Bear <small>Below</small
-                      ><b id="bear-price" class="side-price">—</b></span
-                    ></label
+            <div class="trade-column">
+              <section class="panel ticket" aria-labelledby="ticket-title">
+                <h2 id="ticket-title">Trade</h2>
+                <form id="order">
+                  <fieldset class="outcomes">
+                    <legend class="sr-only">Outcome</legend>
+                    <label
+                      ><input type="radio" name="side" value="yes" checked /><span
+                        ><svg
+                          viewBox="0 0 20 20"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M4 14l5-5 3 3 4-6m-5 0h5v5"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        Bull <small>At or above</small
+                        ><b id="bull-price" class="side-price">—</b></span
+                      ></label
+                    ><label
+                      ><input type="radio" name="side" value="no" /><span
+                        ><svg
+                          viewBox="0 0 20 20"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M4 6l5 5 3-3 4 6m-5 0h5V9"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        Bear <small>Below</small
+                        ><b id="bear-price" class="side-price">—</b></span
+                      ></label
+                    >
+                  </fieldset>
+                  <p id="pool-price-label" class="pool-price-label">
+                    Indicative price per share · mUSDC
+                  </p>
+                  <label class="field-label" for="amount">Amount</label>
+                  <div class="amount-field">
+                    <input
+                      id="amount"
+                      name="amount"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0.00"
+                      required
+                    /><span>mUSDC</span>
+                  </div>
+                  <dl id="quote" class="quote" hidden>
+                    <div>
+                      <dt>Total cost</dt>
+                      <dd id="total"></dd>
+                    </div>
+                    <div>
+                      <dt>Included fee</dt>
+                      <dd id="fee"></dd>
+                    </div>
+                    <div>
+                      <dt>Minimum shares</dt>
+                      <dd id="minimum"></dd>
+                    </div>
+                    <div>
+                      <dt>Estimated gross payout</dt>
+                      <dd id="payout"></dd>
+                    </div>
+                  </dl>
+                  <button
+                    id="order-button"
+                    class="button primary full"
+                    type="submit"
                   >
-                </fieldset>
-                <p id="pool-price-label" class="pool-price-label">
-                  Indicative price per share · mUSDC
-                </p>
-                <label class="field-label" for="amount">Amount</label>
-                <div class="amount-field">
-                  <input
-                    id="amount"
-                    name="amount"
-                    type="text"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    placeholder="0.00"
-                    required
-                  /><span>mUSDC</span>
+                    Review order
+                  </button>
+                  <p id="trade-status" class="feedback" role="status"></p>
+                  <a
+                    id="trade-receipt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                    >View trade ↗</a
+                  >
+                </form>
+                <p id="trade-closed" hidden>Trading is closed for this market.</p>
+              </section>
+              <aside
+                id="test-funds"
+                class="panel test-funds"
+                aria-labelledby="test-funds-title"
+                hidden
+              >
+                <div>
+                  <h2 id="test-funds-title">Test funds</h2>
+                  <p>Get mUSDC to trade on devnet.</p>
+                  <a
+                    href="https://pm-amm-devnet.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Get test mUSDC ↗</a
+                  >
                 </div>
-                <dl id="quote" class="quote" hidden>
-                  <div>
-                    <dt>Total cost</dt>
-                    <dd id="total"></dd>
-                  </div>
-                  <div>
-                    <dt>Included fee</dt>
-                    <dd id="fee"></dd>
-                  </div>
-                  <div>
-                    <dt>Minimum shares</dt>
-                    <dd id="minimum"></dd>
-                  </div>
-                  <div>
-                    <dt>Estimated gross payout</dt>
-                    <dd id="payout"></dd>
-                  </div>
-                </dl>
-                <button
-                  id="order-button"
-                  class="button primary full"
-                  type="submit"
-                >
-                  Review order
-                </button>
-                <p id="trade-status" class="feedback" role="status"></p>
-                <a
-                  id="trade-receipt"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  hidden
-                  >View trade ↗</a
-                >
-              </form>
-              <p id="trade-closed" hidden>Trading is closed for this market.</p>
-            </section>
+                <img
+                  src="/glass-bars.jpg"
+                  alt=""
+                  width="552"
+                  height="552"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </aside>
+            </div>
             <section class="panel spot-chart" aria-labelledby="spot-chart-title">
               <header class="chart-heading">
                 <div>
@@ -326,14 +353,28 @@
         </div>
         <div class="frame market-body">
           <div id="positions-panel" class="panel empty">
-            <h2 id="positions-title">Connect your wallet</h2>
-            <p id="positions-status" role="status">
-              Connect to see your shares.
-            </p>
-            <div id="positions-list"></div>
-            <a id="claim-receipt" target="_blank" rel="noopener noreferrer" hidden
-              >View claim ↗</a
-            >
+            <div class="positions-content">
+              <h2 id="positions-title">Connect your wallet</h2>
+              <p id="positions-status" role="status">
+                See your shares and payouts.
+              </p>
+              <button id="positions-connect" class="button primary" type="button">
+                Connect wallet
+              </button>
+              <div id="positions-list"></div>
+              <a id="claim-receipt" target="_blank" rel="noopener noreferrer" hidden
+                >View claim ↗</a
+              >
+            </div>
+            <img
+              class="positions-art"
+              src="/glass-shares.jpg"
+              alt=""
+              width="800"
+              height="721"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </section>

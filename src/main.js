@@ -161,6 +161,7 @@ function renderMarket() {
     `Bull wins at or above ${priceAt(market.strike, -6)}. Bear wins below it. Each winning share pays 1 mUSDC. The first eligible Pyth update within ${market.delay} seconds of observation sets the result.`;
   el["market-explorer"].href = accountUrl(market.market);
   el.order.hidden = lastStatus !== "Open";
+  el["test-funds"].hidden = el.order.hidden;
   el["trade-closed"].hidden = !el.order.hidden;
   el["ticket-title"].textContent = el.order.hidden ? "Trading closed" : "Trade";
   el["trade-closed"].textContent = market.winner
@@ -337,6 +338,7 @@ async function loadPositions() {
   const request = ++positionsRequest;
   el["positions-list"].replaceChildren();
   el["position-refresh"].hidden = !wallet;
+  el["positions-connect"].hidden = Boolean(wallet);
   if (!wallet || !chain) {
     el["positions-title"].textContent = wallet
       ? "Markets unavailable"
@@ -345,7 +347,7 @@ async function loadPositions() {
       el["positions-status"],
       wallet
         ? "The market connection is unavailable."
-        : "Your shares and claimable payouts appear here.",
+        : "See your shares and payouts.",
     );
     return;
   }
@@ -529,6 +531,7 @@ el.order.addEventListener("input", () => {
   if (!pending) feedback(el["trade-status"], "");
 });
 el.wallet.addEventListener("click", showWallet);
+el["positions-connect"].addEventListener("click", showWallet);
 el.reload.addEventListener("click", () => load());
 el["position-refresh"].addEventListener("click", () =>
   load({ keepFeedback: true }),
