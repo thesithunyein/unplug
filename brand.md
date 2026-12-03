@@ -1,3 +1,3 @@
 # Unplug
 
-Light financial workspace. Warm paper `#f7f7f3`, white panels, ink `#17241f` and evergreen `#145b45`. Instrument Sans with system fallbacks and tabular figures. The wordmark and proof icon use the same open circuit geometry. Use plain language for decisions, status and money.
+Use midnight navy `#081435` in navigation and the market header, cobalt `#2658eb` for primary actions, and cool paper `#f4f7fc` behind white trading panels. The blue grid belongs in the market and positions headers. Use Geist with tabular figures for prices, shares, and balances. Reserve green and red for Bull and Bear. Use short labels that say what traders can see or do.
