@@ -7,6 +7,25 @@ const byId = (id) => document.getElementById(id);
 const el = Object.fromEntries(
   [...document.querySelectorAll("[id]")].map((node) => [node.id, node]),
 );
+const spotChart = new URL(
+  "https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en",
+);
+spotChart.hash = encodeURIComponent(
+  JSON.stringify({
+    symbol: "KRAKEN:SOLUSD",
+    interval: "15",
+    timezone: "Etc/UTC",
+    theme: "light",
+    style: "1",
+    locale: "en",
+    allow_symbol_change: false,
+    hide_side_toolbar: true,
+    withdateranges: true,
+    save_image: false,
+    "page-uri": location.origin + location.pathname,
+  }),
+);
+el["spot-chart-frame"].src = spotChart.href;
 const address = (key) => key.toString();
 const short = (key) => `${address(key).slice(0, 4)}…${address(key).slice(-4)}`;
 const localTime = (seconds) =>
@@ -19,9 +38,12 @@ const localTime = (seconds) =>
     timeZoneName: "short",
   });
 const now = () => Math.floor(Date.now() / 1000);
-const sideLabel = (side) => (side === "yes" ? "Yes" : "No");
-const question = (market) =>
-  `Will SOL be at or above ${priceAt(market.strike, -6)}?`;
+const sideLabel = (side) => (side === "yes" ? "Bull" : "Bear");
+const question = (market) => `SOL · ${priceAt(market.strike, -6)} strike`;
+const poolPrice = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
 const status = (market) =>
   market.winner
     ? "Settled"
@@ -46,6 +68,32 @@ let pending = false;
 let loading = false;
 let lastStatus;
 let updatingReference = false;
+let poolRequest = 0;
+
+function clearPoolPrices() {
+  poolRequest++;
+  el["bull-price"].textContent = "—";
+  el["bear-price"].textContent = "—";
+}
+
+async function refreshPoolPrices() {
+  const item = market;
+  if (!chain || !item || document.hidden || status(item) !== "Open") return;
+  const request = ++poolRequest;
+  try {
+    const prices = await chain.indicativePrices(item);
+    if (
+      request !== poolRequest ||
+      market?.id !== item.id ||
+      status(item) !== "Open"
+    )
+      return;
+    el["bull-price"].textContent = prices ? poolPrice.format(prices.yes) : "—";
+    el["bear-price"].textContent = prices ? poolPrice.format(prices.no) : "—";
+  } catch {
+    if (request === poolRequest) clearPoolPrices();
+  }
+}
 
 function feedback(node, message, error = false) {
   node.textContent = message;
@@ -73,24 +121,28 @@ function invalidateQuote() {
 }
 
 function renderList() {
-  const open = markets.filter((item) => status(item) === "Open").length;
+  const openMarkets = markets.filter((item) => status(item) === "Open");
+  const pastMarkets = markets.filter((item) => status(item) !== "Open");
+  const open = openMarkets.length;
   el["market-availability"].hidden = markets.length === 0;
   el["market-availability"].textContent = open
     ? `${open} open ${open === 1 ? "market" : "markets"} · Devnet`
     : "No open markets · Devnet";
-  el["market-list"].hidden = markets.length <= 1;
-  el["market-list"].replaceChildren(
-    ...markets.map((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "button secondary";
-      button.textContent = `${priceAt(item.strike, -6)} · ${status(item)}`;
-      button.setAttribute("aria-pressed", String(item.id === market?.id));
-      button.disabled = pending;
-      button.addEventListener("click", () => selectMarket(item));
-      return button;
-    }),
-  );
+  el["market-list"].hidden =
+    !open || (open === 1 && market?.id === openMarkets[0].id);
+  el["market-history"].hidden = !pastMarkets.length;
+  const buttonFor = (item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button secondary";
+    button.textContent = `${priceAt(item.strike, -6)} · ${status(item)}`;
+    button.setAttribute("aria-pressed", String(item.id === market?.id));
+    button.disabled = pending;
+    button.addEventListener("click", () => selectMarket(item));
+    return button;
+  };
+  el["market-list"].replaceChildren(...openMarkets.map(buttonFor));
+  el["past-market-list"].replaceChildren(...pastMarkets.map(buttonFor));
 }
 
 function renderMarket() {
@@ -99,20 +151,18 @@ function renderMarket() {
   lastStatus = status(market);
   el["market-status"].textContent = lastStatus;
   el.question.textContent = question(market);
-  el.observation.textContent = `Price observed ${localTime(market.observation)}`;
+  el.observation.textContent = `Observation · ${localTime(market.observation)}`;
   el.cutoff.textContent = localTime(market.cutoff);
   el.observed.textContent = new Date(market.observation * 1000)
     .toISOString()
     .replace("T", " ")
     .replace(".000Z", " UTC");
   el["market-rule"].textContent =
-    `Yes pays 1 mUSDC per winning share if the first eligible Pyth update at or after the observation time is at or above ${priceAt(market.strike, -6)}. Below that price, No pays. The update must be published within ${market.delay} seconds. Without it, the market stays pending.`;
+    `Bull wins at or above ${priceAt(market.strike, -6)}. Bear wins below it. Each winning share pays 1 mUSDC. The first eligible Pyth update within ${market.delay} seconds of observation sets the result.`;
   el["market-explorer"].href = accountUrl(market.market);
   el.order.hidden = lastStatus !== "Open";
   el["trade-closed"].hidden = !el.order.hidden;
-  el["ticket-title"].textContent = el.order.hidden
-    ? "Trading closed"
-    : "Place order";
+  el["ticket-title"].textContent = el.order.hidden ? "Trading closed" : "Trade";
   el["trade-closed"].textContent = market.winner
     ? "Visit Positions to claim any winning shares."
     : "The market is waiting for its verified settlement price.";
@@ -136,6 +186,8 @@ function renderMarket() {
 
 function selectMarket(item, clear = true) {
   market = item;
+  clearPoolPrices();
+  void refreshPoolPrices();
   if (clear) {
     invalidateQuote();
     feedback(el["trade-status"], "");
@@ -517,7 +569,11 @@ async function refreshReference() {
     const update = await loadReferencePrice();
     const age = now() - update.published;
     if (age < -5 || age > 180) throw new Error("Price data is stale.");
-    el["reference-value"].textContent = priceAt(update.price, update.exponent, 2);
+    el["reference-value"].textContent = priceAt(
+      update.price,
+      update.exponent,
+      2,
+    );
     el["reference-time"].textContent =
       `Updated ${new Date(update.published * 1000).toLocaleTimeString()}`;
   } catch {
@@ -529,7 +585,9 @@ async function refreshReference() {
 }
 void refreshReference();
 setInterval(refreshReference, 30000);
+setInterval(refreshPoolPrices, 30000);
 document.addEventListener("visibilitychange", refreshReference);
+document.addEventListener("visibilitychange", refreshPoolPrices);
 
 setInterval(() => {
   if (pending) return;

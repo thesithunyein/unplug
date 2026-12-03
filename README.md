@@ -10,6 +10,8 @@ The [SOL reference panel](https://thesithunyein.github.io/unplug/) reads the [sp
 
 The subsequent [SOL $73 market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) recorded real [Yes](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) and [No](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) trades. The [SOL $73.50 market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) provides a longer test trading window.
 
+The Bull/Bear ticket maps to PREDICT's Yes/No outcome tokens. Bull wins at or above the strike and Bear wins below it. The new [SOL $71 market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) has a confirmed [Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) and [Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet). The [TradingView chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRAKEN) displays Kraken spot data. Unplug settles from the committed Pyth observation.
+
 ## Run the app
 
 Use Node 24. Run `npm ci` and `npm run dev`. Copy `.env.example` to `.env.local` if you want to override the default RPC or program. Use Phantom or Solflare with Solana devnet enabled and test mUSDC. Never put secrets or a privileged RPC credential in a `VITE_*` variable.

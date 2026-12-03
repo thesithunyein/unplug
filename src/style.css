@@ -76,8 +76,66 @@
 .market-availability {
   margin-bottom: 10px;
 }
+.market-history {
+  margin-bottom: 9px;
+}
+.market-history summary {
+  width: fit-content;
+  font-size: 14px;
+}
 .outcomes svg {
   vertical-align: -3px;
+}
+.outcomes label:first-of-type {
+  color: var(--accent);
+}
+.outcomes label:last-of-type {
+  color: var(--error);
+}
+.outcomes label:last-of-type input:checked + span {
+  color: var(--error);
+  border-color: var(--error);
+  background: #fff2ef;
+}
+.side-price {
+  display: block;
+  margin-top: 8px;
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.pool-price-label {
+  margin: -9px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.spot-chart {
+  min-width: 0;
+}
+.chart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.chart-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.chart-heading a {
+  font-size: 13px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.spot-chart iframe {
+  display: block;
+  width: 100%;
+  height: 402px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
 }
 @media (max-width: 590px) {
   .reference {
@@ -90,6 +148,9 @@
   }
   .reference-source {
     grid-column: 1 / -1;
+  }
+  .spot-chart iframe {
+    height: 320px;
   }
 }
 * {

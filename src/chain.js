@@ -11,7 +11,7 @@ import {
   getAssociatedTokenAddressSync,
   unpackAccount,
 } from "@solana/spl-token";
-import { quoteSwap } from "./predict-quotes";
+import { marketState, quoteSwap } from "./predict-quotes";
 
 export const PREDICT = new PublicKey(
   "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
@@ -128,6 +128,19 @@ export function createChain(rpc, resolverAddress) {
     );
   }
 
+  async function indicativePrices(market) {
+    const account = await predict.fetchMarket(market.market);
+    if (
+      !account?.authority.equals(market.authority) ||
+      account.resolved ||
+      now() >= market.cutoff
+    )
+      return null;
+    const state = marketState(account);
+    if (state.lEff <= 0 || !Number.isFinite(state.price)) return null;
+    return { yes: state.price, no: 1 - state.price };
+  }
+
   async function review(market, side, amount) {
     const current = await predict.fetchMarket(market.market);
     if (
@@ -177,7 +190,9 @@ export function createChain(rpc, resolverAddress) {
         commitment,
       );
     } catch {
-      throw new Error("Confirmation is still unknown. Check the transaction before retrying.");
+      throw new Error(
+        "Confirmation is still unknown. Check the transaction before retrying.",
+      );
     }
     if (result.value.err)
       throw new Error(
@@ -334,6 +349,7 @@ export function createChain(rpc, resolverAddress) {
   return {
     loadMarkets,
     review,
+    indicativePrices,
     buy,
     positions,
     claim,
