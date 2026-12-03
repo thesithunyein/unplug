@@ -6,12 +6,13 @@
 
 <h1 align="center">Unplug</h1>
 
-<p align="center">Trade SOL price outcomes that can settle even if the market creator goes offline.</p>
+<p align="center">Trade Bull or Bear on SOL. Markets can settle even if the creator goes offline.</p>
 
 <p align="center">
   <a href="https://unplug.bond/"><img alt="Live app at unplug.bond" src="https://img.shields.io/badge/Live%20app-unplug.bond-2658eb?style=flat-square"></a>
   <a href="https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet"><img alt="Solana devnet" src="https://img.shields.io/badge/Solana-Devnet-081435?style=flat-square"></a>
   <a href="https://predict-pm-amm.dev/"><img alt="PREDICT pm-AMM" src="https://img.shields.io/badge/PREDICT-pm--AMM-2658eb?style=flat-square"></a>
+  <a href="https://x.com/unplugbond"><img alt="Unplug on X at @unplugbond" src="https://img.shields.io/badge/X-%40unplugbond-081435?style=flat-square&amp;logo=x&amp;logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-081435?style=flat-square"></a>
 </p>
 
@@ -24,7 +25,7 @@
   <a href="#run-locally">Run locally</a>
 </p>
 
-> **Solana devnet.** Orders use test mUSDC. The quote and trade flow is live. Oracle settlement and a winning-share claim still need end-to-end transaction proof.
+> **Solana devnet.** Bull and Bear trades have finalized with test mUSDC. The public Verify page shows each market's on-chain rule and creation transaction. The first end-to-end oracle settlement and payout proof is pending.
 
 ## The problem
 
@@ -32,9 +33,9 @@ A prediction market can accept trades while still relying on a designated author
 
 ## What Unplug is
 
-Unplug is a SOL strike market and settlement resolver built on PREDICT pm-AMM. Each market records its strike, trading cutoff, observation time, and acceptable oracle window on-chain. Anyone can submit a qualifying Pyth SOL/USD update. The Unplug resolver checks it, determines Bull or Bear, and uses a program-derived address (PDA) to authorize PREDICT settlement.
+Unplug is a SOL prediction market built on PREDICT pm-AMM. Traders pick Bull or Bear on whether SOL will be at or above a set price at a specific time. Traders can inspect the rule before committing funds, and anyone can submit a qualifying Pyth price update to settle the market.
 
-PREDICT supplies the binary market, outcome-token swaps, liquidity, and redemption. Unplug adds the price and timing rule that governs settlement. The same outcome tokens flow from purchase through claim.
+PREDICT supplies the market, outcome-token swaps, liquidity, and redemption. Unplug records the strike, trading cutoff, observation time, and oracle window on-chain. Its resolver checks the Pyth update, determines the winner, and uses a program-derived address (PDA) to authorize settlement on PREDICT.
 
 ## How it works
 
@@ -59,6 +60,8 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 ### Verify a market without a wallet
 
 Open [Verify](https://unplug.bond/#verify) and select a market, or go directly to the [SOL $71 rule and receipts](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo). Compare its on-chain strike, cutoff, observation time, and update window with the rule account in Explorer. The page links the creation transaction and creator, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist. A pending result stays visibly pending.
+
+Other market rules and receipts are available for [SOL $100](https://unplug.bond/#verify/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL), [SOL $73](https://unplug.bond/#verify/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo), and [SOL $73.50](https://unplug.bond/#verify/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6).
 
 For the end-to-end run, record the creator, a separate settlement fee payer, and the wallet that receives the payout. The payout link comes from a successful PREDICT claim with a positive mUSDC balance change.
 
@@ -169,9 +172,9 @@ To build a separate resolver deployment, run `cargo build-sbf --locked` from `re
 
 ```text
 unplug/
-├── index.html                Markets, trade ticket, Positions, and Docs
+├── index.html                Markets, trade ticket, Positions, Verify, and Docs
 ├── src/
-│   ├── main.js               Market, order, wallet, and Positions UI
+│   ├── main.js               Market, order, wallet, Positions, and Verify UI
 │   ├── chain.js              Market discovery and Solana transactions
 │   ├── amounts.js            Amount parsing and price formatting
 │   ├── predict-quotes.ts     PREDICT swap quote helper
@@ -188,6 +191,7 @@ unplug/
 │   ├── solana-mark.svg        Solana asset mark
 │   ├── phantom.svg            Phantom wallet mark
 │   ├── solflare.svg           Solflare wallet mark
+│   ├── x-logo.svg             Official X mark for the profile link
 │   ├── glass-bars.jpg         Test funds illustration
 │   └── glass-shares.jpg       Empty Positions illustration
 ├── .env.example              Public frontend configuration
@@ -209,6 +213,8 @@ Report vulnerabilities through GitHub's [private advisory form](https://github.c
 
 For a pull request, describe the behavior change and include the checks you ran. Devnet changes benefit from Explorer links that let reviewers verify the result. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+Follow [@unplugbond on X](https://x.com/unplugbond) for project updates.
+
 ## License and credits
 
 Unplug's original source code and documentation are under the [MIT License](LICENSE). The PREDICT quote helper retains its [upstream MIT notice](THIRD_PARTY_LICENSE.txt). Logos and other visual assets are outside the software license. See [brand notes](brand.md) for asset sources.
@@ -216,3 +222,4 @@ Unplug's original source code and documentation are under the [MIT License](LICE
 - [PREDICT pm-AMM devnet kit](https://predict-pm-amm.dev/hackathon.md) and [program reference](https://github.com/sparkfun-labs/pm-amm/blob/main/doc/api-reference.md)
 - [Pyth price updates on Solana](https://docs.pyth.network/pro/use-prices-on-blockchain/solana)
 - [Solana PDA signing](https://solana.com/developers/docs/core/cpi/cpi-with-pda)
+- [Official X mark](https://about.x.com/en/who-we-are/brand-toolkit)
