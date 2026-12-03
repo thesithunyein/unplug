@@ -1,12 +1,14 @@
 # Unplug
 
+[Open Unplug](https://unplug.bond/) · [Docs](https://unplug.bond/#docs)
+
 Unplug lets SOL traders buy a binary price outcome and claim a payout even if the market creator goes offline. A market commits to a SOL/USD strike and observation time. An independent caller can submit a verified Pyth update after that time. The resolver derives the result and signs the resolution transaction to PREDICT.
 
 The app connects to the [Unplug resolver on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) by default. The first [PREDICT market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) was [created and seeded through the resolver](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet).
 
 An isolated trader confirmed both a [No swap](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) and a [Yes swap](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) using test mUSDC. Oracle settlement and winning-share redemption still need a signed historical report and a verified transaction run.
 
-The [SOL reference panel](https://thesithunyein.github.io/unplug/) reads the [sponsored Pyth account on Solana mainnet](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE). It shows a current reference independently from the historical update that determines a devnet market payout. The Solana mark identifies the underlying asset and is reproduced unaltered from the [official Solana repository](https://github.com/solana-labs/solana/blob/master/docs/static/img/logo.svg). See the [Solana brand guidelines](https://solana.com/branding).
+The [SOL reference panel](https://unplug.bond/#markets) reads the [sponsored Pyth account on Solana mainnet](https://explorer.solana.com/address/7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE). It shows a current reference independently from the historical update that determines a devnet market payout. The Solana mark identifies the underlying asset and is reproduced unaltered from the [official Solana repository](https://github.com/solana-foundation/solana-com/blob/main/apps/web/public/src/img/branding/solanaLogoMark.svg). See the [Solana brand guidelines](https://solana.com/branding).
 
 The subsequent [SOL $73 market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) recorded real [Yes](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) and [No](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) trades. The [SOL $73.50 market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) provides a longer test trading window.
 
