@@ -624,9 +624,15 @@ async function loadVerification() {
   el["verify-cutoff"].textContent = utc(current.cutoff);
   el["verify-observation"].textContent = utc(current.observation);
   el["verify-window"].textContent = `${current.delay} seconds`;
-  el["verify-result"].textContent = current.winner ? `${sideLabel(current.winner)} won` : status(current);
+  const verifyResult = el["verify-result"];
+  const resultStatus = status(current);
+  verifyResult.textContent = current.winner
+    ? `${sideLabel(current.winner)} won`
+    : resultStatus === "Waiting for verified price" ? "Price pending" : resultStatus;
+  verifyResult.dataset.state = current.winner ? "settled" : resultStatus === "Open" ? "open" : "pending";
   el["verify-price"].textContent = current.winner ? priceAt(current.price, current.exponent) : "Pending";
   el["verify-published"].textContent = current.winner ? utc(current.published) : "Pending";
+  el["verify-published"].hidden = !current.winner;
   el["verify-market-link"].href = accountUrl(current.market);
   el["verify-rule-link"].href = accountUrl(current.rule);
   el["verify-authority-link"].href = accountUrl(current.authority);
