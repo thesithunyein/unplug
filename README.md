@@ -25,7 +25,11 @@
   <a href="#run-locally">Run locally</a>
 </p>
 
-> **Solana devnet.** Bull and Bear trades have finalized with test mUSDC. The public Verify page shows each market's on-chain rule and creation transaction. The first end-to-end oracle settlement and payout proof is pending.
+> **Solana devnet.** The $68 market settled at a verified SOL/USD price of **$67.03490853**. The Bear holder claimed **1.972073 test mUSDC**. Creation, settlement, and payout used three distinct wallet addresses.
+
+### Verify a completed payout
+
+Open the [$68 market proof](https://thesithunyein.github.io/unplug/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6). No wallet is required. The page shows the committed Pyth Pro rule, observation time, verified price, winning side, and both receipts.
 
 ### Try the $67.50 market
 
@@ -59,11 +63,11 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 | SOL $73 strike | [Market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) · [Bull](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) |
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
 | SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
-| Settlement and payout | Awaiting a verified settlement transaction and a separate winning-wallet claim |
+| SOL $68 settled and paid | [Creation](https://explorer.solana.com/tx/oqwys4mXsk8SMuuQ8KgnzTCxzxGaYt6Py4m8yePWx6MJTjtEuFSaLM5t1tevCdZeWntrK8BfybWotBk7P2GPsGZ?cluster=devnet) · [Settlement](https://explorer.solana.com/tx/5T5vxSLjavnvrVWEtN5Ce1o8qUD5UMwLDvyfDQ18F4EnS92jidniAh8QbFir6eg1EtzaoCwsUVDdnTfii4W3E7tV?cluster=devnet) · [Payout](https://explorer.solana.com/tx/4ddtn5GBAwksfeUpwm3Xmr6Dx1T4YUaq2P2XyBU8RouQxRTFb3AJiCNpt38AkiovCaNRuCpPzqFcuSwYSw2yCXuh?cluster=devnet) |
 
 ### Verify a market without a wallet
 
-Open [Verify](https://unplug.bond/#verify) and select a market, or go directly to the [SOL $71 rule and receipts](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo). Compare its on-chain strike, cutoff, observation time, and update window with the rule account in Explorer. The page links the creation transaction and creator, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist. A pending result stays visibly pending.
+Open [Verify](https://unplug.bond/#verify) and select a market. Compare the strike, cutoff, and observation time with the rule account in Explorer. The page links the creation, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist. The [SOL $71 Core round](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo) is awaiting its qualifying historical update.
 
 Other market rules and receipts are available for [SOL $100](https://unplug.bond/#verify/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL), [SOL $73](https://unplug.bond/#verify/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo), and [SOL $73.50](https://unplug.bond/#verify/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6).
 
