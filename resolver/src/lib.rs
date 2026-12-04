@@ -25,7 +25,9 @@ const RESOLVE: [u8; 8] = [155, 23, 80, 173, 46, 74, 23, 239];
 const MARKET: [u8; 8] = [219, 190, 213, 55, 0, 227, 198, 154];
 const PRICE_UPDATE: [u8; 8] = [34, 241, 35, 99, 157, 126, 244, 205];
 const RULE: &[u8; 8] = b"UNPLUG01";
+const PRO_RULE: &[u8; 8] = b"UNPLUG02";
 const RULE_LEN: usize = 87;
+mod pyth_pro;
 
 entrypoint!(process_instruction);
 
@@ -41,13 +43,15 @@ pub fn process_instruction(
     data: &[u8],
 ) -> ProgramResult {
     match data.split_first() {
-        Some((0, input)) => create(program, accounts, input),
+        Some((0, input)) => create(program, accounts, input, RULE),
         Some((1, [])) => settle(program, accounts),
+        Some((2, input)) => create(program, accounts, input, PRO_RULE),
+        Some((3, report)) => pyth_pro::settle(program, accounts, report),
         _ => Err(ProgramError::InvalidInstructionData),
     }
 }
 
-fn create(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {
+fn create(program: &Pubkey, accounts: &[AccountInfo], data: &[u8], version: &[u8; 8]) -> ProgramResult {
     let [payer, rule, predict, cpi @ ..] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
@@ -69,11 +73,16 @@ fn create(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRes
     let funding = u64::from_le_bytes(read(data, 18)?);
     let init = &data[26..];
     let cutoff = i64::from_le_bytes(read(init, 16)?);
+    let valid_delay = if version == PRO_RULE {
+        delay == 0
+    } else {
+        (1..=300).contains(&delay)
+    };
     if read::<8>(init, 0)? != INITIALIZE
         || strike == 0
         || cutoff >= observation
         || !matches!(observation.checked_sub(cutoff), Some(1..=3600))
-        || !(1..=300).contains(&delay)
+        || !valid_delay
         || observation.checked_add(i64::from(delay)).is_none()
     {
         return Err(ProgramError::InvalidInstructionData);
@@ -138,7 +147,7 @@ fn create(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRes
     )?;
 
     let mut terms = rule.try_borrow_mut_data()?;
-    terms[..8].copy_from_slice(RULE);
+    terms[..8].copy_from_slice(version);
     terms[8..40].copy_from_slice(market.key.as_ref());
     terms[40..48].copy_from_slice(&strike.to_le_bytes());
     terms[48..56].copy_from_slice(&cutoff.to_le_bytes());
@@ -151,9 +160,36 @@ fn settle(program: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
     let [rule, authority, market, update, predict] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
+    if update.owner != &RECEIVER {
+        return Err(ProgramError::IncorrectProgramId);
+    }
+    let (strike, observation, delay, bump) = settlement_terms(program, rule, authority, market, predict, RULE)?;
+    let price = update.try_borrow_data()?;
+    // Anchor discriminator, 32-byte write authority, Borsh Full variant 1, then PriceFeedMessage.
+    if read::<8>(&price, 0)? != PRICE_UPDATE
+        || read::<1>(&price, 40)? != [1]
+        || read::<32>(&price, 41)? != FEED
+    {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    let value = i64::from_le_bytes(read(&price, 73)?);
+    let exponent = i32::from_le_bytes(read(&price, 89)?);
+    let published = i64::from_le_bytes(read(&price, 93)?);
+    let previous = i64::from_le_bytes(read(&price, 101)?);
+    let now = Clock::get()?.unix_timestamp;
+    if !eligible(previous, published, observation, i64::from(delay), now) {
+        return Err(ProgramError::InvalidArgument);
+    }
+    drop(price);
+    resolve(rule, authority, market, predict, bump, value, exponent, published, strike)
+}
+
+fn settlement_terms(
+    program: &Pubkey, rule: &AccountInfo, authority: &AccountInfo, market: &AccountInfo,
+    predict: &AccountInfo, version: &[u8; 8],
+) -> Result<(u64, i64, u16, u8), ProgramError> {
     if rule.owner != program
         || market.owner != &PREDICT
-        || update.owner != &RECEIVER
         || predict.key != &PREDICT
         || !predict.executable
     {
@@ -174,36 +210,25 @@ fn settle(program: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
     drop(market_data);
     let terms = rule.try_borrow_data()?;
     if terms.len() != RULE_LEN
-        || &terms[..8] != RULE
+        || &terms[..8] != version
         || &terms[8..40] != market.key.as_ref()
         || terms[66] != 0
     {
         return Err(ProgramError::InvalidAccountData);
     }
-    let strike = u64::from_le_bytes(read(&terms, 40)?);
-    let observation = i64::from_le_bytes(read(&terms, 56)?);
-    let delay = i64::from(u16::from_le_bytes(read(&terms, 64)?));
-    drop(terms);
+    Ok((
+        u64::from_le_bytes(read(&terms, 40)?),
+        i64::from_le_bytes(read(&terms, 56)?),
+        u16::from_le_bytes(read(&terms, 64)?),
+        bump,
+    ))
+}
 
-    let price = update.try_borrow_data()?;
-    // Anchor discriminator, 32-byte write authority, Borsh Full variant 1, then PriceFeedMessage.
-    if read::<8>(&price, 0)? != PRICE_UPDATE
-        || read::<1>(&price, 40)? != [1]
-        || read::<32>(&price, 41)? != FEED
-    {
-        return Err(ProgramError::InvalidAccountData);
-    }
-    let value = i64::from_le_bytes(read(&price, 73)?);
-    let exponent = i32::from_le_bytes(read(&price, 89)?);
-    let published = i64::from_le_bytes(read(&price, 93)?);
-    let previous = i64::from_le_bytes(read(&price, 101)?);
-    let now = Clock::get()?.unix_timestamp;
-    if !eligible(previous, published, observation, delay, now) {
-        return Err(ProgramError::InvalidArgument);
-    }
+fn resolve<'a>(
+    rule: &AccountInfo<'a>, authority: &AccountInfo<'a>, market: &AccountInfo<'a>,
+    predict: &AccountInfo<'a>, bump: u8, value: i64, exponent: i32, published: i64, strike: u64,
+) -> ProgramResult {
     let yes = at_or_above(value, exponent, strike)?;
-    drop(price);
-
     let seeds: &[&[u8]] = &[b"authority", market.key.as_ref(), &[bump]];
     let mut data = RESOLVE.to_vec();
     data.push(if yes { 0 } else { 1 });

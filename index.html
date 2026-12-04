@@ -155,7 +155,7 @@
                 <dl class="terms">
                   <div>
                     <dt>Price source</dt>
-                    <dd>Pyth SOL/USD</dd>
+                    <dd id="market-feed">Pyth SOL/USD</dd>
                   </div>
                   <div>
                     <dt>Trading closes</dt>
@@ -317,7 +317,7 @@
                 <form id="settle" hidden>
                   <details>
                     <summary>Submit a verified price update</summary>
-                    <label class="field-label" for="price-account"
+                    <label id="price-proof-label" class="field-label" for="price-account"
                       >Pyth price update account</label
                     ><input
                       id="price-account"
@@ -439,7 +439,7 @@
               <section class="panel docs-panel" aria-labelledby="verify-rule-title">
                 <h2 id="verify-rule-title">Committed rule</h2>
                 <dl class="verify-rules verify-terms">
-                  <div><dt>Price feed</dt><dd>Pyth SOL/USD</dd></div>
+                  <div><dt>Price feed</dt><dd id="verify-feed">Pyth SOL/USD</dd></div>
                   <div><dt>Trading cutoff</dt><dd id="verify-cutoff"></dd></div>
                   <div><dt>Observation</dt><dd id="verify-observation"></dd></div>
                   <div><dt>Update window</dt><dd id="verify-window"></dd></div>
@@ -506,7 +506,7 @@
             <h2 id="faq">Common questions</h2>
             <details>
               <summary>Which price decides the outcome?</summary>
-              <p>The market rule fixes the strike and observation time. The resolver uses the first eligible verified Pyth SOL/USD update in that market’s observation window. The Kraken chart is for reference.</p>
+              <p>The market rule fixes the strike, price feed, and observation time. Pyth Core markets use the first eligible update within the committed window. Pyth Pro markets use a fresh signed price at the exact observation time. The Kraken chart is for reference.</p>
             </details>
             <details>
               <summary>Who can settle a market?</summary>

@@ -54,7 +54,7 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 
 | Evidence | Verification |
 | --- | --- |
-| Resolver | [Executable program on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) |
+| Resolvers | [Pyth Core program](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) · [Separate Pyth Pro program](https://explorer.solana.com/address/8fPVMxFugpK52FaUNFmaXVDdacTiwDW5UjWMex5uBFeu?cluster=devnet) |
 | SOL $100 strike | [Market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) · [Creation and liquidity](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet) · [Bull](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) |
 | SOL $73 strike | [Market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) · [Bull](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) |
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
@@ -132,7 +132,9 @@ sequenceDiagram
   end
 ```
 
-The resolver checks account ownership, the SOL/USD feed, full verification, and the publication boundaries. An eligible update satisfies `previous_publish_time < observation <= publish_time <= observation + window` and cannot be future-dated. The strike comparison uses integer arithmetic.
+The diagram shows the Pyth Core flow. The rule checks account ownership, feed identity, full verification, and publication boundaries. An eligible update satisfies `previous_publish_time < observation <= publish_time <= observation + window` and cannot be future-dated. The strike comparison uses integer arithmetic.
+
+New markets can commit to a Pyth Pro rule at creation. This rule verifies the signed one-second SOL/USD report through Pyth's Solana program. The report timestamp and the timestamp when SOL/USD was generated must both equal the committed observation time. Verify identifies the oracle used by each market. The original Pyth Core markets retain their committed window rule.
 
 ## Run locally
 
@@ -170,7 +172,9 @@ node ops/devnet.cjs claim /path/to/trader.json MARKET_ADDRESS
 
 For the settlement command, supply `PYTH_API_KEY` in the CLI environment for the [historical Hermes API](https://docs.pyth.network/api-reference/hermes/price-updates-at-time), or append a signed Hermes response JSON path as the final argument for `settle`. The web app accepts an existing, fully verified Pyth update account in the settlement receipt.
 
-To build a separate resolver deployment, run `cargo build-sbf --locked` from `resolver/` with the Solana SBF toolchain, then deploy `target/deploy/unplug_resolver.so` to devnet and set `VITE_RESOLVER_PROGRAM` to its address.
+Use `create-pro` to commit a new round to Pyth Pro. After observation, request a [signed SOL/USD report](https://docs.pyth.network/api-reference/on-chain-updates/signed-price) with channel `fixed_rate@1000ms`, format `solana`, base64 encoding, and properties `price`, `exponent`, `confidence`, and `feedUpdateTimestamp` in that order. Send `OBSERVATION_UNIX × 1000000` as the request timestamp. Save the JSON and run `node ops/devnet.cjs settle-pro /path/to/caller.json PROGRAM_ID MARKET_ADDRESS /path/to/signed-report.json`, or paste `solana.data` into the market's settlement form.
+
+To build a separate resolver, run `cargo build-sbf --arch v3 --tools-version v1.56 -- --locked` from `resolver/`. Deploy `target/deploy/unplug_resolver.so` to devnet with an [SBFv3-capable Solana CLI](https://solana.com/upgrades/sbpfv3-programs). Set `VITE_RESOLVER_PROGRAM` for a standalone deployment or `VITE_PRO_RESOLVER_PROGRAM` to add it alongside an existing resolver.
 
 ## Project structure
 
@@ -180,12 +184,14 @@ unplug/
 ├── src/
 │   ├── main.js               Market, order, wallet, Positions, and Verify UI
 │   ├── chain.js              Market discovery and Solana transactions
+│   ├── pyth-pro.js           Builds signed-price settlement instructions
 │   ├── amounts.js            Amount parsing and price formatting
 │   ├── predict-quotes.ts     PREDICT swap quote helper
 │   ├── reference.js          Pyth mainnet reference price
 │   └── style.css             Workspace styles
 ├── resolver/
-│   ├── src/lib.rs            Market creation, oracle verification, resolution
+│   ├── src/lib.rs            Market creation, Core verification, resolution
+│   ├── src/pyth_pro.rs       Exact-time Pyth Pro verification
 │   ├── Cargo.toml
 │   └── Cargo.lock
 ├── ops/devnet.cjs             Devnet create, buy, settle, and claim commands

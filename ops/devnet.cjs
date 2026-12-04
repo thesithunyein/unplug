@@ -74,6 +74,7 @@ async function createMarket(
   cutoffSeconds,
   observationSeconds,
   seedText,
+  pro,
 ) {
   const { parseAmount } = await import("../src/amounts.js");
   const cutoff = Number(cutoffSeconds);
@@ -102,9 +103,10 @@ async function createMarket(
     initialPriceBps: 5000,
   });
   const data = Buffer.alloc(27);
+  data[0] = pro ? 2 : 0;
   data.writeBigUInt64LE(strike, 1);
   data.writeBigInt64LE(BigInt(observation), 9);
-  data.writeUInt16LE(60, 17);
+  data.writeUInt16LE(pro ? 0 : 60, 17);
   // Covers rent for the market, mint, vault and Metaplex accounts in the CPI.
   data.writeBigUInt64LE(60_000_000n, 19);
   const createIx = new TransactionInstruction({
@@ -253,6 +255,21 @@ async function settle(wallet, program, market, signedUpdateFile) {
     );
 }
 
+async function settlePro(wallet, program, market, reportPath) {
+  const { rule, authority } = addresses(program, market);
+  const terms = await connection.getAccountInfo(rule);
+  if (!terms?.owner.equals(program) || terms.data.subarray(0, 8).toString() !== "UNPLUG02" || terms.data[66] !== 0)
+    throw new Error("No outstanding Pyth Pro market at this address.");
+  const observation = Number(terms.data.readBigInt64LE(56));
+  if (observation > now()) throw new Error("Wait until the market observation time.");
+  const report = JSON.parse(readFileSync(reportPath, "utf8"));
+  if (report.solana?.encoding !== "base64" || typeof report.solana.data !== "string")
+    throw new Error("Expected a signed Pyth Pro Solana report.");
+  const { proSettlementInstructions } = await import("../src/pyth-pro.js");
+  const instructions = await proSettlementInstructions(connection, program, PREDICT, { rule, authority, market }, wallet.publicKey, report.solana.data);
+  console.log(describe(await sendAndConfirmTransaction(connection, new Transaction().add(...instructions), [wallet], { commitment: "confirmed" })));
+}
+
 async function claim(wallet, market) {
   const owner = wallet.publicKey;
   const account = await predict.fetchMarket(market);
@@ -276,7 +293,7 @@ async function main() {
   const [command, walletPath, ...args] = process.argv.slice(2);
   if (!walletPath)
     throw new Error(
-      "Usage: node ops/devnet.cjs <create|buy|settle|claim> <devnet keypair file> ...",
+      "Usage: node ops/devnet.cjs <create|create-pro|buy|settle|settle-pro|claim> <devnet keypair file> ...",
     );
   if (
     (await connection.getGenesisHash()) !==
@@ -286,11 +303,14 @@ async function main() {
   const wallet = walletAt(walletPath);
   switch (command) {
     case "create":
-      return createMarket(wallet, new PublicKey(args[0]), ...args.slice(1));
+    case "create-pro":
+      return createMarket(wallet, new PublicKey(args[0]), args[1], args[2], args[3], args[4], command === "create-pro");
     case "buy":
       return buy(wallet, new PublicKey(args[0]), ...args.slice(1));
     case "settle":
       return settle(wallet, new PublicKey(args[0]), new PublicKey(args[1]), args[2]);
+    case "settle-pro":
+      return settlePro(wallet, new PublicKey(args[0]), new PublicKey(args[1]), args[2]);
     case "claim":
       return claim(wallet, new PublicKey(args[0]));
     default:

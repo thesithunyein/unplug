@@ -180,8 +180,13 @@ function renderMarket() {
     .toISOString()
     .replace("T", " ")
     .replace(".000Z", " UTC");
+  const oracleRule = market.pro
+    ? "A fresh, signed Pyth Pro price at the exact observation time sets the result."
+    : `The first eligible Pyth update within ${market.delay} seconds of observation sets the result.`;
   el["market-rule"].textContent =
-    `Bull wins at or above ${priceAt(market.strike, -6)}. Bear wins below it. Each winning share pays 1 mUSDC. The first eligible Pyth update within ${market.delay} seconds of observation sets the result.`;
+    `Bull wins at or above ${priceAt(market.strike, -6)}. Bear wins below it. Each winning share pays 1 mUSDC. ${oracleRule}`;
+  el["market-feed"].textContent = market.pro ? "Pyth Pro SOL/USD" : "Pyth SOL/USD";
+  el["price-proof-label"].textContent = market.pro ? "Signed Pyth Pro report (base64)" : "Pyth price update account";
   el["market-explorer"].href = accountUrl(market.market);
   el["verify-current-market"].href = `#verify/${market.id}`;
   el.order.hidden = lastStatus !== "Open";
@@ -623,7 +628,8 @@ async function loadVerification() {
   el["verify-strike"].textContent = priceAt(current.strike, -6);
   el["verify-cutoff"].textContent = utc(current.cutoff);
   el["verify-observation"].textContent = utc(current.observation);
-  el["verify-window"].textContent = `${current.delay} seconds`;
+  el["verify-window"].textContent = current.pro ? "Exact observation time" : `${current.delay} seconds`;
+  el["verify-feed"].textContent = current.pro ? "Pyth Pro SOL/USD · 1-second feed" : "Pyth SOL/USD";
   const verifyResult = el["verify-result"];
   const resultStatus = status(current);
   verifyResult.textContent = current.winner
@@ -775,10 +781,11 @@ setInterval(() => {
 }, 1000);
 
 const config = window.UNPLUG_CONFIG ?? {};
+const defaultResolver = "H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG";
 const resolver =
-  config.resolver ??
-  import.meta.env.VITE_RESOLVER_PROGRAM ??
-  "H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG";
+  config.resolver ?? import.meta.env.VITE_RESOLVER_PROGRAM ?? defaultResolver;
+const proResolver = config.proResolver ?? import.meta.env.VITE_PRO_RESOLVER_PROGRAM ??
+  (resolver === defaultResolver ? "8fPVMxFugpK52FaUNFmaXVDdacTiwDW5UjWMex5uBFeu" : undefined);
 if (!resolver)
   notices("Trading unavailable", "No Unplug market deployment is configured.");
 else {
@@ -789,6 +796,7 @@ else {
           import.meta.env.VITE_SOLANA_RPC ??
           "https://api.devnet.solana.com",
         resolver,
+        proResolver,
       );
       el.reload.hidden = false;
       return load();

@@ -12,6 +12,7 @@ import {
   unpackAccount,
 } from "@solana/spl-token";
 import { marketState, quoteSwap } from "./predict-quotes";
+import { proSettlementInstructions } from "./pyth-pro.js";
 
 export const PREDICT = new PublicKey(
   "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
@@ -21,6 +22,7 @@ export const COLLATERAL = new PublicKey(
 );
 const DAO = new PublicKey("4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph");
 const FRAME = "UNPLUG01";
+const PRO_FRAME = "UNPLUG02";
 // PREDICT's Anchor discriminator for claim_winnings.
 const CLAIM_WINNINGS = [161, 215, 24, 59, 14, 236, 242, 221];
 const CLAIM_HISTORY_LIMIT = 24;
@@ -46,18 +48,16 @@ export function addresses(program, market) {
 }
 
 export function decodeRule(data) {
-  if (
-    data.length !== 87 ||
-    new TextDecoder().decode(data.subarray(0, 8)) !== FRAME ||
-    data[66] > 2
-  )
-    return null;
+  if (data.length !== 87 || data[66] > 2) return null;
+  const version = new TextDecoder().decode(data.subarray(0, 8));
+  if (version !== FRAME && version !== PRO_FRAME) return null;
   return {
     market: new PublicKey(data.subarray(8, 40)),
     strike: data.readBigUInt64LE(40),
     cutoff: Number(data.readBigInt64LE(48)),
     observation: Number(data.readBigInt64LE(56)),
     delay: data.readUInt16LE(64),
+    pro: version === PRO_FRAME,
     winner: sideName(data[66]),
     price: data.readBigInt64LE(67),
     exponent: data.readInt32LE(75),
@@ -65,9 +65,10 @@ export function decodeRule(data) {
   };
 }
 
-export function createChain(rpc, resolverAddress) {
+export function createChain(rpc, resolverAddress, proResolverAddress) {
   const connection = new Connection(rpc, commitment);
   const program = new PublicKey(resolverAddress);
+  const proProgram = proResolverAddress && proResolverAddress !== resolverAddress ? new PublicKey(proResolverAddress) : null;
   const predict = PmAmmClient.readOnly(connection, PREDICT, COLLATERAL);
   let networkCheck;
 
@@ -87,19 +88,21 @@ export function createChain(rpc, resolverAddress) {
 
   async function loadMarkets() {
     await requireDevnet();
-    const deployment = await connection.getAccountInfo(program, commitment);
-    if (!deployment?.executable)
-      throw new Error("The Unplug resolver is not deployed at this address.");
-    const rules = await connection.getProgramAccounts(program, {
-      commitment,
-      filters: [{ dataSize: 87 }],
-    });
-    const verified = rules.flatMap(({ pubkey, account }) => {
-      const terms = decodeRule(account.data);
-      if (!terms) return [];
-      const expected = addresses(program, terms.market);
-      return expected.rule.equals(pubkey) ? [{ ...terms, ...expected }] : [];
-    });
+    async function loadRules(resolver) {
+      const deployment = await connection.getAccountInfo(resolver, commitment);
+      if (!deployment?.executable) throw new Error("The Unplug resolver is not deployed at this address.");
+      const rules = await connection.getProgramAccounts(resolver, { commitment, filters: [{ dataSize: 87 }] });
+      return rules.flatMap(({ pubkey, account }) => {
+        const terms = decodeRule(account.data);
+        if (!terms) return [];
+        const expected = addresses(resolver, terms.market);
+        return expected.rule.equals(pubkey) ? [{ ...terms, ...expected, resolver }] : [];
+      });
+    }
+    const [primary, secondary] = await Promise.all([
+      loadRules(program), proProgram ? loadRules(proProgram).catch(() => []) : [],
+    ]);
+    const verified = [...primary, ...secondary];
     const entries = [];
     for (let i = 0; i < verified.length; i += 90) {
       const group = verified.slice(i, i + 90);
@@ -298,8 +301,14 @@ export function createChain(rpc, resolverAddress) {
   async function settle(market, priceAccount, wallet, notify) {
     if (market.winner || now() < market.observation)
       throw new Error("This market is not ready to settle.");
+    if (market.pro) {
+      await requireDevnet();
+      const payer = new PublicKey(wallet.publicKey.toString());
+      const instructions = await proSettlementInstructions(connection, market.resolver, PREDICT, market, payer, priceAccount);
+      return send(wallet, instructions, notify);
+    }
     const ix = new TransactionInstruction({
-      programId: program,
+      programId: market.resolver,
       keys: [
         { pubkey: market.rule, isWritable: true, isSigner: false },
         { pubkey: market.authority, isWritable: false, isSigner: false },
@@ -344,9 +353,9 @@ export function createChain(rpc, resolverAddress) {
   function creationEvidence(market) {
     return findReceipt(market.rule, 15, (ix, keys) => {
       if (
-        !keys.get(ix.programIdIndex)?.equals(program) ||
+        !keys.get(ix.programIdIndex)?.equals(market.resolver) ||
         ix.data.length <= 1 ||
-        ix.data[0] !== 0 ||
+        ix.data[0] !== (market.pro ? 2 : 0) ||
         !keys.get(ix.accountKeyIndexes[1])?.equals(market.rule)
       ) return null;
       return { wallet: keys.get(ix.accountKeyIndexes[0])?.toBase58() };
@@ -355,15 +364,16 @@ export function createChain(rpc, resolverAddress) {
 
   function settlementEvidence(market) {
     return findReceipt(market.rule, 15, (ix, keys) => {
+      const ruleIndex = market.pro ? 1 : 0;
       if (
-        !keys.get(ix.programIdIndex)?.equals(program) ||
-        ix.data.length !== 1 ||
-        ix.data[0] !== 1 ||
-        !keys.get(ix.accountKeyIndexes[0])?.equals(market.rule)
+        !keys.get(ix.programIdIndex)?.equals(market.resolver) ||
+        ix.data.length !== (market.pro ? 153 : 1) ||
+        ix.data[0] !== (market.pro ? 3 : 1) ||
+        !keys.get(ix.accountKeyIndexes[ruleIndex])?.equals(market.rule)
       ) return null;
       return {
         wallet: keys.get(0)?.toBase58(),
-        priceAccount: keys.get(ix.accountKeyIndexes[3])?.toBase58(),
+        priceAccount: market.pro ? undefined : keys.get(ix.accountKeyIndexes[3])?.toBase58(),
       };
     });
   }
