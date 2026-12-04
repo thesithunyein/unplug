@@ -6,34 +6,38 @@
 
 <h1 align="center">Unplug</h1>
 
-<p align="center">Trade Bull or Bear on SOL. Markets can settle even if the creator goes offline.</p>
+<p align="center">SOL prediction markets that can settle even if the creator goes offline.</p>
 
 <p align="center">
   <a href="https://unplug.bond/"><img alt="Live app at unplug.bond" src="https://img.shields.io/badge/Live%20app-unplug.bond-2658eb?style=flat-square"></a>
   <a href="https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet"><img alt="Solana devnet" src="https://img.shields.io/badge/Solana-Devnet-081435?style=flat-square"></a>
   <a href="https://predict-pm-amm.dev/"><img alt="PREDICT pm-AMM" src="https://img.shields.io/badge/PREDICT-pm--AMM-2658eb?style=flat-square"></a>
-  <a href="https://x.com/unplugbond"><img alt="Unplug on X at @unplugbond" src="https://img.shields.io/badge/X-%40unplugbond-081435?style=flat-square&amp;logo=x&amp;logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-081435?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="https://unplug.bond/#markets">Markets</a> ·
-  <a href="https://unplug.bond/#positions">Positions</a> ·
-  <a href="https://unplug.bond/#verify">Verify</a> ·
+  <a href="#verify-the-68-payout">Verify the $68 payout</a> ·
+  <a href="#try-the-6750-market">Try a trade</a> ·
   <a href="https://unplug.bond/#docs">Docs</a> ·
   <a href="#on-chain-evidence">On-chain evidence</a> ·
   <a href="#run-locally">Run locally</a>
 </p>
 
-> **Solana devnet.** The $68 market settled at a verified SOL/USD price of **$67.03490853**. The Bear holder claimed **1.972073 test mUSDC**. Creation, settlement, and payout used three distinct wallet addresses.
+> **Solana devnet.** Trades and payouts use test mUSDC.
 
-### Verify a completed payout
+## Verify the $68 payout
 
-Open the [$68 market proof](https://thesithunyein.github.io/unplug/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6). No wallet is required. The page shows the committed Pyth Pro rule, observation time, verified price, winning side, and both receipts.
+At **09:00:41 UTC on Dec 4, 2026**, Pyth Pro signed a SOL/USD price of **$67.03490853**. Bear won the $68 market, and the trader claimed **1.972073 test mUSDC**. The creator did not sign the settlement transaction. Open the [completed market on Verify](https://thesithunyein.github.io/unplug/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6) without a wallet.
 
-### Try the $67.50 market
+| Step | Wallet | Finalized devnet receipt |
+| --- | --- | --- |
+| Market creation | `FTyF…CxJt` | [Committed rule and initial liquidity](https://explorer.solana.com/tx/oqwys4mXsk8SMuuQ8KgnzTCxzxGaYt6Py4m8yePWx6MJTjtEuFSaLM5t1tevCdZeWntrK8BfybWotBk7P2GPsGZ?cluster=devnet) |
+| Settlement | `2e8N…6MRz` | [Pyth verification and market resolution](https://explorer.solana.com/tx/5T5vxSLjavnvrVWEtN5Ce1o8qUD5UMwLDvyfDQ18F4EnS92jidniAh8QbFir6eg1EtzaoCwsUVDdnTfii4W3E7tV?cluster=devnet) |
+| Payout | `9gC6…QWM8` | [Winning trader’s claim](https://explorer.solana.com/tx/4ddtn5GBAwksfeUpwm3Xmr6Dx1T4YUaq2P2XyBU8RouQxRTFb3AJiCNpt38AkiovCaNRuCpPzqFcuSwYSw2yCXuh?cluster=devnet) |
 
-Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. Trading closes on **Dec 16, 2026 at 05:30 UTC**, after the judging window. Use test mUSDC to try a Bull or Bear order. You can inspect the [committed rule and creation transaction](https://unplug.bond/#verify/6q2Nrn51LMehcHGjQfWKFAJFBoGsuvD7wLmMpybafpU5) without connecting a wallet.
+## Try the $67.50 market
+
+Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. Trading closes on **Dec 16, 2026 at 05:30 UTC**, after the judging window. To place a Bull or Bear order, connect Phantom or Solflare and use devnet SOL for fees and test mUSDC for the order. Get collateral from the [PREDICT devnet faucet](https://pm-amm-devnet.vercel.app/). See the [committed rule and creation transaction](https://unplug.bond/#verify/6q2Nrn51LMehcHGjQfWKFAJFBoGsuvD7wLmMpybafpU5).
 
 ## The problem
 
@@ -43,7 +47,7 @@ A prediction market can accept trades while still relying on a designated author
 
 Unplug is a SOL prediction market built on PREDICT pm-AMM. Traders pick Bull or Bear on whether SOL will be at or above a set price at a specific time. Traders can inspect the rule before committing funds, and anyone can submit a qualifying Pyth price update to settle the market.
 
-PREDICT supplies the market, outcome-token swaps, liquidity, and redemption. Unplug records the strike, trading cutoff, observation time, and oracle window on-chain. Its resolver checks the Pyth update, determines the winner, and uses a program-derived address (PDA) to authorize settlement on PREDICT.
+PREDICT supplies the market, outcome-token swaps, liquidity, and redemption. Unplug records the strike, trading cutoff, observation time, and oracle rule on-chain. Its resolver checks the Pyth update, determines the winner, and uses a Solana program-derived address (PDA) to authorize settlement on PREDICT. The result and settlement are written in the same transaction.
 
 ## How it works
 
@@ -63,7 +67,7 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 | SOL $73 strike | [Market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) · [Bull](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) |
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
 | SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
-| SOL $68 settled and paid | [Creation](https://explorer.solana.com/tx/oqwys4mXsk8SMuuQ8KgnzTCxzxGaYt6Py4m8yePWx6MJTjtEuFSaLM5t1tevCdZeWntrK8BfybWotBk7P2GPsGZ?cluster=devnet) · [Settlement](https://explorer.solana.com/tx/5T5vxSLjavnvrVWEtN5Ce1o8qUD5UMwLDvyfDQ18F4EnS92jidniAh8QbFir6eg1EtzaoCwsUVDdnTfii4W3E7tV?cluster=devnet) · [Payout](https://explorer.solana.com/tx/4ddtn5GBAwksfeUpwm3Xmr6Dx1T4YUaq2P2XyBU8RouQxRTFb3AJiCNpt38AkiovCaNRuCpPzqFcuSwYSw2yCXuh?cluster=devnet) |
+| SOL $68 settled and paid | [Complete evidence and wallet roles](#verify-the-68-payout) |
 
 ### Verify a market without a wallet
 
@@ -71,7 +75,7 @@ Open [Verify](https://unplug.bond/#verify) and select a market. Compare the stri
 
 Other market rules and receipts are available for [SOL $100](https://unplug.bond/#verify/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL), [SOL $73](https://unplug.bond/#verify/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo), and [SOL $73.50](https://unplug.bond/#verify/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6).
 
-For the end-to-end run, record the creator, a separate settlement fee payer, and the wallet that receives the payout. The payout link comes from a successful PREDICT claim with a positive mUSDC balance change.
+Verify identifies the creator, settlement fee payer, and payout recipient from the transactions. A payout receipt requires a successful PREDICT claim with a positive mUSDC balance change.
 
 ## Architecture
 
@@ -226,8 +230,6 @@ unplug/
 Report vulnerabilities through GitHub's [private advisory form](https://github.com/thesithunyein/unplug/security/advisories/new). See the [security policy](SECURITY.md) for scope and current limitations. Use [GitHub Issues](https://github.com/thesithunyein/unplug/issues) for ordinary bugs and feature requests.
 
 For a pull request, describe the behavior change and include the checks you ran. Devnet changes benefit from Explorer links that let reviewers verify the result. Follow the [code of conduct](CODE_OF_CONDUCT.md).
-
-Follow [@unplugbond on X](https://x.com/unplugbond) for project updates.
 
 ## License and credits
 
