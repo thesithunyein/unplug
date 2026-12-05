@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="#videos">Videos</a> ·
   <a href="#verify-the-68-payout">Verify the $68 payout</a> ·
   <a href="#try-the-6750-market">Try a trade</a> ·
   <a href="#project-deck">Project deck</a> ·
@@ -27,6 +28,11 @@
 > **Solana devnet.** Trades and payouts use test mUSDC.
 
 Unplug is for SOL traders who want to know how a market will settle before buying shares. Each market commits to a strike, cutoff, and Pyth price rule on-chain. Traders use the web app to buy Bull or Bear, inspect the result, and claim. Market creators use the devnet CLI to open and seed binary SOL/USD markets.
+
+## Videos
+
+- [Pitch (1:18)](https://drive.google.com/file/d/1FUFEPdBKJNJV6mPzMAOf6jtHcdTo-M4k/view) — Why Unplug exists and how the $68 round proved the payout flow.
+- [Technical demo (1:35)](https://drive.google.com/file/d/1bheraeYMg-c72V85Q9W1SilxA9FpDiOE/view) — The locked rule, signed Pyth price, on-chain receipts, and live order review.
 
 ## Project deck
 
