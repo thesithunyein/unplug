@@ -1106,12 +1106,26 @@ dialog::backdrop {
 .docs-contents a:hover {
   text-decoration: underline;
 }
-.docs-proof {
+#docs .docs-proof {
+  align-self: start;
+  padding: 18px clamp(17px, 1.6vw, 20px);
   background: var(--soft);
 }
+.docs-proof h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.docs-proof > p {
+  font-size: 15px;
+  line-height: 1.45;
+}
 .docs-actions {
-  margin-top: 14px;
-  row-gap: 8px;
+  margin-top: 12px;
+  gap: 8px;
+}
+.docs-actions .button {
+  padding: 6px 12px;
+  font-size: 14px;
 }
 .docs-panel details {
   border-top: 1px solid var(--stroke);
