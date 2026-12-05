@@ -2,7 +2,7 @@
 
 ## Supported deployment
 
-Reports are welcome for the current `main` branch, [unplug.bond](https://unplug.bond/), and the [Unplug resolver on Solana devnet](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet). Test with disposable devnet wallets and test mUSDC.
+Reports are welcome for the current `main` branch, [unplug.bond](https://unplug.bond/), and both Solana devnet resolvers. Test with disposable devnet wallets and test mUSDC. [Pyth Core resolver](https://explorer.solana.com/address/H3jmVyTX9FLjr4nMbagrMFtzb6BYsPQMQhDHTqJtG4xG?cluster=devnet) · [Pyth Pro resolver](https://explorer.solana.com/address/8fPVMxFugpK52FaUNFmaXVDdacTiwDW5UjWMex5uBFeu?cluster=devnet)
 
 ## Report a vulnerability
 
@@ -12,6 +12,6 @@ Give the maintainer time to reproduce and address the issue before publishing te
 
 ## Current limits
 
-- Settlement requires a fully verified Pyth update that meets the committed observation window. If that update is unavailable, the market stays pending. The current PREDICT integration has no buyer refund path.
+- Settlement requires a verified Pyth report that meets the committed rule. Pyth Core markets use their committed observation window. Pyth Pro markets require a fresh report at the exact observation time. If the report is unavailable, the market stays pending. The current PREDICT integration has no buyer refund path.
 - The resolver's upgrade authority remains a trust dependency. The application targets Solana devnet and test collateral.
-- Settlement and winning-share redemption still need an end-to-end devnet proof. See [on-chain evidence](README.md#on-chain-evidence) for the transactions verified so far.
+- The $68 Pyth Pro market has finalized settlement and redemption receipts from distinct project-controlled devnet wallets. [Completed payout evidence](README.md#verify-the-68-payout)

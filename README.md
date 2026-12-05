@@ -25,13 +25,16 @@
 
 > **Solana devnet.** Trades and payouts use test mUSDC.
 
+Unplug is for SOL traders who want to know how a market will settle before buying shares. Each market commits to a strike, cutoff, and Pyth price rule on-chain. Traders use the web app to buy Bull or Bear, inspect the result, and claim. Market creators use the devnet CLI to open and seed binary SOL/USD markets.
+
 ## Verify the $68 payout
 
-At **09:00:41 UTC on Dec 4, 2026**, Pyth Pro signed a SOL/USD price of **$67.03490853**. Bear won the $68 market, and the trader claimed **1.972073 test mUSDC**. The creator did not sign the settlement transaction. Open the [completed market on Verify](https://thesithunyein.github.io/unplug/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6) without a wallet.
+At **09:00:41 UTC on Dec 4, 2026**, Pyth Pro signed a SOL/USD price of **$67.03490853**. Bear won the $68 market, and the trader claimed **1.972073 test mUSDC**. The settlement wallet was the only signer. The creator, settlement caller, and trader were three distinct project-controlled devnet wallets. Open the [completed market on Verify](https://unplug.bond/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6) without a wallet. [GitHub Pages mirror](https://thesithunyein.github.io/unplug/#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6)
 
 | Step | Wallet | Finalized devnet receipt |
 | --- | --- | --- |
 | Market creation | `FTyF…CxJt` | [Committed rule and initial liquidity](https://explorer.solana.com/tx/oqwys4mXsk8SMuuQ8KgnzTCxzxGaYt6Py4m8yePWx6MJTjtEuFSaLM5t1tevCdZeWntrK8BfybWotBk7P2GPsGZ?cluster=devnet) |
+| Trades | `9gC6…QWM8` | [Bull buy](https://explorer.solana.com/tx/x4mCB9Lhzv9oRkDD7M6wsEbVgenEh1N3sBAYWfJws99uyQLekMQ4xRRU7MsBHxpeLitcuVu9PamkAERVCWqPhYM?cluster=devnet) · [Bear buy](https://explorer.solana.com/tx/4y9oGEknpzEUyXVaK4RAYCprh6nDHoLpx1WHGzDJH7sLb6hHhtMPM9dirfkdCnb3YgnGUDVGnWFwuVwQ49jmPVPk?cluster=devnet) |
 | Settlement | `2e8N…6MRz` | [Pyth verification and market resolution](https://explorer.solana.com/tx/5T5vxSLjavnvrVWEtN5Ce1o8qUD5UMwLDvyfDQ18F4EnS92jidniAh8QbFir6eg1EtzaoCwsUVDdnTfii4W3E7tV?cluster=devnet) |
 | Payout | `9gC6…QWM8` | [Winning trader’s claim](https://explorer.solana.com/tx/4ddtn5GBAwksfeUpwm3Xmr6Dx1T4YUaq2P2XyBU8RouQxRTFb3AJiCNpt38AkiovCaNRuCpPzqFcuSwYSw2yCXuh?cluster=devnet) |
 
@@ -43,11 +46,13 @@ Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. T
 
 A prediction market can accept trades while still relying on a designated authority to publish the result. If that authority stops responding, traders can hold winning shares with no confirmed outcome to claim against.
 
-## What Unplug is
+## What we built during the hackathon
 
-Unplug is a SOL prediction market built on PREDICT pm-AMM. Traders pick Bull or Bear on whether SOL will be at or above a set price at a specific time. Traders can inspect the rule before committing funds, and anyone can submit a qualifying Pyth price update to settle the market.
+Unplug adds the rule accounts, permissionless resolver, trading and claim interface, market creation CLI, and public Verify page. The [repository history](https://github.com/thesithunyein/unplug/commits/main/) tracks that work. PREDICT pm-AMM supplies the pools, swaps, outcome tokens, and redemption. Pyth supplies signed SOL/USD prices.
 
-PREDICT supplies the market, outcome-token swaps, liquidity, and redemption. Unplug records the strike, trading cutoff, observation time, and oracle rule on-chain. Its resolver checks the Pyth update, determines the winner, and uses a Solana program-derived address (PDA) to authorize settlement on PREDICT. The result and settlement are written in the same transaction.
+**Why PREDICT pm-AMM.** A seeded pool can quote both outcomes from the first trade without a matching order. PREDICT handles share minting and redemption in the same market, so Unplug can bind a verifiable result to the actual payout path. [PREDICT devnet kit](https://predict-pm-amm.dev/hackathon.md)
+
+**Why Solana.** Unplug derives the PREDICT market’s settlement authority from the resolver program. The resolver can verify the report, record the winning side, and authorize PREDICT settlement in a single Solana transaction. Any wallet can pay the transaction fee and supply a valid report. [Program-derived addresses and CPI](https://solana.com/developers/docs/core/cpi/cpi-with-pda)
 
 ## How it works
 
@@ -68,6 +73,10 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
 | SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
 | SOL $68 settled and paid | [Complete evidence and wallet roles](#verify-the-68-payout) |
+
+### Devnet activity on Dec 5, 2026
+
+A scan of all six markets found **8 finalized project test buys**, with **8 test mUSDC** in gross buy volume, and **0 finalized swaps from wallets outside the project**. The count covers successful PREDICT swap instructions. Liquidity deposits and payout claims are excluded.
 
 ### Verify a market without a wallet
 
@@ -97,9 +106,11 @@ flowchart LR
     Rule["Unplug rule PDA"]
     Resolver["Unplug resolver"]
     Receipt["Settlement state"]
-    Receiver["Verified Pyth update account"]
+    Receiver["Pyth Core verified update account"]
+    ProVerifier["Pyth Pro signature verifier"]
     Resolver -->|"Read committed rule"| Rule
     Resolver -->|"Check SOL/USD update"| Receiver
+    Resolver -->|"Verify exact-time report"| ProVerifier
     Resolver -->|"Resolve with authority PDA"| Pool
     Resolver -->|"Record price and winner in the rule PDA"| Receipt
   end
@@ -108,12 +119,12 @@ flowchart LR
   Feed -.->|"Reference price"| UI
   UI -->|"Read market, quotes, and shares"| Pool
   Wallet -->|"Sign trade or claim"| Pool
-  Caller["Independent settlement caller"] -->|"Submit update account"| Resolver
+  Caller["Settlement caller"] -->|"Submit update account or signed report"| Resolver
   Hermes["Pyth Hermes historical report"] -->|"Verify and post via Pyth Receiver"| Receiver
   Receipt -->|"Read result"| UI
 ```
 
-### Settlement sequence
+### Settlement sequence for the $68 market
 
 ```mermaid
 sequenceDiagram
@@ -122,16 +133,15 @@ sequenceDiagram
   participant M as PREDICT pm-AMM
   participant T as Trader
   participant S as Independent caller
-  participant P as Pyth Receiver
+  participant P as Pyth Pro verifier
 
-  C->>U: Set strike, cutoff, observation, and update window
+  C->>U: Commit strike, cutoff, and exact Pyth Pro observation time
   U->>M: Create market with PDA as settlement authority
   T->>M: Buy Bull or Bear before cutoff
   Note over C,S: The creator can go offline once the market exists
-  S->>P: Post signed historical SOL/USD update
-  S->>U: Submit the verified update account
-  U->>P: Read verified update and timestamps
-  alt Update meets the committed rule
+  S->>U: Submit signed SOL/USD report in a settlement transaction
+  U->>P: Verify the report’s signature
+  alt Signature, feed, and timestamps match the committed rule
     U->>M: Resolve the winner using the authority PDA
     Note over U,M: Resolution and receipt are written atomically
     T->>M: Claim with the winning shares
@@ -140,9 +150,13 @@ sequenceDiagram
   end
 ```
 
-The diagram shows the Pyth Core flow. The rule checks account ownership, feed identity, full verification, and publication boundaries. An eligible update satisfies `previous_publish_time < observation <= publish_time <= observation + window` and cannot be future-dated. The strike comparison uses integer arithmetic.
+Pyth Core markets check update-account ownership, feed identity, full verification, and publication boundaries. An eligible update satisfies `previous_publish_time < observation <= publish_time <= observation + window` and cannot be future-dated. The strike comparison uses integer arithmetic.
 
 New markets can commit to a Pyth Pro rule at creation. This rule verifies the signed one-second SOL/USD report through Pyth's Solana program. The report timestamp and the timestamp when SOL/USD was generated must both equal the committed observation time. Verify identifies the oracle used by each market. The original Pyth Core markets retain their committed window rule.
+
+## Current scope
+
+Unplug supports binary SOL/USD strike markets on Solana devnet. The web app supports trading, inspection, and claims. Market creation runs through the CLI. Each deployed resolver is upgradeable. A market stays pending if its committed feed report is unavailable, and this pm-AMM integration has no buyer refund path. See the [security policy](SECURITY.md) for reporting and deployment scope.
 
 ## Run locally
 
@@ -155,7 +169,7 @@ npm ci
 npm run dev
 ```
 
-The default configuration uses the public Solana devnet RPC and deployed Unplug resolver. Copy [`.env.example`](.env.example) to `.env.local` to override the RPC or resolver. Frontend `VITE_*` values are public.
+The default configuration uses the public Solana devnet RPC and both deployed Unplug resolvers. Copy [`.env.example`](.env.example) to `.env.local` to override the RPC or resolver addresses. Frontend `VITE_*` values are public.
 
 ```sh
 npm test
@@ -206,10 +220,11 @@ unplug/
 ├── test/amounts.test.js       Frontend amount and price precision tests
 ├── public/
 │   ├── unplug.svg            Unplug mark and favicon
+│   ├── unplug-og.jpg         Social share image
 │   ├── solana-mark.svg        Solana asset mark
 │   ├── phantom.svg            Phantom wallet mark
 │   ├── solflare.svg           Solflare wallet mark
-│   ├── x-logo.svg             Official X mark for the profile link
+│   ├── x-logo.svg             X brand asset
 │   ├── glass-bars.jpg         Test funds illustration
 │   └── glass-shares.jpg       Empty Positions illustration
 ├── .env.example              Public frontend configuration
