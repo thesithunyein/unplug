@@ -18,6 +18,7 @@
 <p align="center">
   <a href="#verify-the-68-payout">Verify the $68 payout</a> ·
   <a href="#try-the-6750-market">Try a trade</a> ·
+  <a href="public/deck.pdf">Project deck (PDF)</a> ·
   <a href="https://unplug.bond/#docs">Docs</a> ·
   <a href="#on-chain-evidence">On-chain evidence</a> ·
   <a href="#run-locally">Run locally</a>

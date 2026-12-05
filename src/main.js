@@ -573,7 +573,7 @@ function showWallet() {
 
 function navigate() {
   const pages = ["markets", "positions", "verify", "docs"];
-  const [route] = location.hash.slice(1).split("/");
+  const [route, section] = location.hash.slice(1).split("/");
   const current = pages.includes(route) ? route : "markets";
   for (const target of pages) {
     const active = target === current;
@@ -586,6 +586,10 @@ function navigate() {
   document.title = `Unplug · ${titles[current]}`;
   if (current === "positions") void loadPositions();
   if (current === "verify") void loadVerification();
+  if (current === "docs" && section) {
+    const heading = document.getElementById(section);
+    if (heading?.matches("#docs h2")) heading.scrollIntoView({ block: "start" });
+  }
 }
 
 function showEvidence(type, receipt, emptyMessage) {

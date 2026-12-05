@@ -478,12 +478,32 @@
         <div class="stage">
           <div class="frame page-head position-stage">
             <h1>Docs</h1>
-            <p>Trade, check a result, and claim your payout.</p>
+            <p>Trade SOL markets, see how they settle, and verify a payout.</p>
           </div>
         </div>
         <div class="frame market-body docs-layout">
+          <nav class="docs-contents" aria-label="On this page">
+            <a href="#docs/problem">The problem</a>
+            <a href="#docs/payout">Verify a payout</a>
+            <a href="#docs/quick-start">Trade a market</a>
+            <a href="#docs/settlement">How settlement works</a>
+            <a href="#docs/faq">Common questions</a>
+          </nav>
+          <section class="panel docs-panel" aria-labelledby="problem">
+            <h2 id="problem">The problem</h2>
+            <p>A winning trade still needs a settled result. If a market depends on its creator to publish that result, the payout can stall when the creator goes offline.</p>
+            <p>Unplug commits the settlement rule on-chain before trading so any wallet can submit a qualifying signed Pyth report.</p>
+          </section>
+          <section class="panel docs-panel docs-proof" aria-labelledby="payout">
+            <h2 id="payout">Verify a payout</h2>
+            <p>A separate wallet settled the $68 round. The trader claimed <strong>1.972073 test mUSDC</strong> on Solana devnet.</p>
+            <div class="docs-actions">
+              <a class="button primary" href="#verify/H39eYPTempMWDAV2TnHF9WdogLi5xt9Why83tBackrH6">Verify the $68 round</a>
+              <a class="button secondary" href="%BASE_URL%deck.pdf" target="_blank" rel="noopener">Read the deck (PDF)</a>
+            </div>
+          </section>
           <section class="panel docs-panel" aria-labelledby="quick-start">
-            <h2 id="quick-start">How it works</h2>
+            <h2 id="quick-start">Trade a market</h2>
             <ol class="steps">
               <li>
                 <h3>Fund your wallet</h3>
@@ -500,6 +520,14 @@
                 <p>Check the settlement receipt, then open Positions. Each winning share pays 1 test mUSDC.</p>
                 <a href="#positions">View positions</a>
               </li>
+            </ol>
+          </section>
+          <section class="panel docs-panel" aria-labelledby="settlement">
+            <h2 id="settlement">How settlement works</h2>
+            <ol class="steps">
+              <li><h3>Lock the rule</h3><p>The market commits its strike, price feed, and observation time before trading.</p></li>
+              <li><h3>Verify the price</h3><p>Any wallet can submit a signed Pyth report that meets the committed rule.</p></li>
+              <li><h3>Settle and claim</h3><p>The resolver records the result and settles the PREDICT pm-AMM market in one transaction. Winning traders can then claim.</p></li>
             </ol>
           </section>
           <section class="panel docs-panel" aria-labelledby="faq">

@@ -1074,6 +1074,44 @@ dialog::backdrop {
 }
 .docs-panel h2 {
   margin-bottom: 14px;
+  scroll-margin-top: 8rem;
+}
+#docs .docs-panel {
+  align-self: stretch;
+}
+#docs .docs-panel > p + p {
+  margin-top: 8px;
+}
+#docs .docs-panel:last-child,
+.docs-contents {
+  grid-column: 1 / -1;
+}
+.docs-contents,
+.docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.docs-contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--accent-dark);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.docs-contents a:hover {
+  text-decoration: underline;
+}
+.docs-proof {
+  background: var(--soft);
+}
+.docs-actions {
+  margin-top: 14px;
+  row-gap: 8px;
 }
 .docs-panel details {
   border-top: 1px solid var(--stroke);
