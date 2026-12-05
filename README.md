@@ -49,6 +49,8 @@ At **09:00:41 UTC on Dec 4, 2026**, Pyth Pro signed a SOL/USD price of **$67.034
 
 Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. Trading closes on **Dec 16, 2026 at 05:30 UTC**, after the judging window. To place a Bull or Bear order, connect Phantom or Solflare and use devnet SOL for fees and test mUSDC for the order. Get collateral from the [PREDICT devnet faucet](https://pm-amm-devnet.vercel.app/). See the [committed rule and creation transaction](https://unplug.bond/#verify/6q2Nrn51LMehcHGjQfWKFAJFBoGsuvD7wLmMpybafpU5).
 
+![Unplug Markets on Solana devnet showing the open $67.50 SOL round, the spot chart, and the Bull or Bear order panel](docs/images/markets-devnet.png)
+
 ## The problem
 
 A prediction market can accept trades while still relying on a designated authority to publish the result. If that authority stops responding, traders can hold winning shares with no confirmed outcome to claim against.
