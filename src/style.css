@@ -1106,16 +1106,17 @@ dialog::backdrop {
 .docs-contents a:hover {
   text-decoration: underline;
 }
-#docs .docs-proof {
-  align-self: start;
+.docs-intro {
   padding: 18px clamp(17px, 1.6vw, 20px);
+}
+.docs-proof {
   background: var(--soft);
 }
-.docs-proof h2 {
+.docs-intro h2 {
   margin-bottom: 10px;
   font-size: 18px;
 }
-.docs-proof > p {
+.docs-intro > p {
   font-size: 15px;
   line-height: 1.45;
 }
