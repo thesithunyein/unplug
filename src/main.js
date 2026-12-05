@@ -322,7 +322,7 @@ async function handleOrder(event) {
     el.total.textContent = `${units(amount)} mUSDC`;
     el.fee.textContent = `${units(quote.fee)} mUSDC`;
     el.minimum.textContent = `${units(quote.minimum)} shares`;
-    el.payout.textContent = `${units(quote.payout)} mUSDC`;
+    el["estimated-payout"].textContent = `${units(quote.payout)} mUSDC`;
     el.quote.hidden = false;
     el["order-button"].textContent = wallet
       ? "Confirm in wallet"
