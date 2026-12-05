@@ -51,6 +51,12 @@ At **09:00:41 UTC on Dec 4, 2026**, Pyth Pro signed a SOL/USD price of **$67.034
 | Settlement | `2e8N…6MRz` | [Pyth verification and market resolution](https://explorer.solana.com/tx/5T5vxSLjavnvrVWEtN5Ce1o8qUD5UMwLDvyfDQ18F4EnS92jidniAh8QbFir6eg1EtzaoCwsUVDdnTfii4W3E7tV?cluster=devnet) |
 | Payout | `9gC6…QWM8` | [Winning trader’s claim](https://explorer.solana.com/tx/4ddtn5GBAwksfeUpwm3Xmr6Dx1T4YUaq2P2XyBU8RouQxRTFb3AJiCNpt38AkiovCaNRuCpPzqFcuSwYSw2yCXuh?cluster=devnet) |
 
+## Verify the $71 Pyth Core round
+
+The original Pyth Core round observed SOL/USD at **03:17:46 UTC on Dec 4, 2026**. A signed historical report returned **$68.26989034** for that time. A separate project wallet settled the market on Dec 5, and the winning trader redeemed Bear shares for **1.972080 test mUSDC**.
+
+[Verify the $71 round](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo) · [Finalized settlement](https://explorer.solana.com/tx/66sC4ZWub2vSx5giQFAfNij4NbaPbAXZpekywCgRVMxtA6sH6w7yQJLFJ7ehQpuKQkFnUxfDwPG53ZZo7u4Lm4S5?cluster=devnet) · [Finalized claim](https://explorer.solana.com/tx/2UpY59kQ2e64s7CaDmPg8LxZ1ficCVk1s5cShPw6apZKPoQC6ERYabm3dKi4o1VBFan7tTq2SN1imcjhDgooDD1P?cluster=devnet)
+
 ## Try the $67.50 market
 
 Open [Markets](https://unplug.bond/#markets) and select the **$67.50** strike. Trading closes on **Dec 16, 2026 at 05:30 UTC**, after the judging window. To place a Bull or Bear order, connect Phantom or Solflare and use devnet SOL for fees and test mUSDC for the order. Get collateral from the [PREDICT devnet faucet](https://pm-amm-devnet.vercel.app/). See the [committed rule and creation transaction](https://unplug.bond/#verify/6q2Nrn51LMehcHGjQfWKFAJFBoGsuvD7wLmMpybafpU5).
@@ -86,7 +92,7 @@ The [Kraken spot chart](https://www.tradingview.com/symbols/SOLUSD/?exchange=KRA
 | SOL $100 strike | [Market](https://explorer.solana.com/address/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL?cluster=devnet) · [Creation and liquidity](https://explorer.solana.com/tx/3apVLBKZaRxmeyWSY9or1dxRWxXh3cDoUt2o5MQd9FrUEwjuHRc9RBtmjcjerME5NYWfebWJwmqusVN3J7ghaDZB?cluster=devnet) · [Bull](https://explorer.solana.com/tx/pytvEnewZE3KjQT5ewPQ884nFqwH87QyJUsdMJx23i5cU9EzhW3h79GFMFAEVpUd2W1S56vAnAGVD9cVkzHZYZG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/5Xz1pyEU5BPKXiQAQXeFweVrY7a93ptCt95NhhB5zGkdL2hRcsa6j7PsFx6ZMPbX6NxcQfSHc7CyQg4XtV1rwtSy?cluster=devnet) |
 | SOL $73 strike | [Market](https://explorer.solana.com/address/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo?cluster=devnet) · [Bull](https://explorer.solana.com/tx/59xUfrQ84irWmPMCBDBMrcjWANipadppqReUr3UA5SA6akFXKULWqr6aAJ5Jav5FyTuND2erymmkoWNMPK29cDQG?cluster=devnet) · [Bear](https://explorer.solana.com/tx/CPeRZQX6DniTkyenSQm4r1Zq2X4wN26AytFBcef3vqmsamwRpBWi3bHm5mQAoYpD96NUHifc45egNgGVxvfpAYn?cluster=devnet) |
 | SOL $73.50 strike | [Market](https://explorer.solana.com/address/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6?cluster=devnet) |
-| SOL $71 strike | [Market](https://explorer.solana.com/address/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo?cluster=devnet) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
+| SOL $71 settled and paid | [Settlement and payout](#verify-the-71-pyth-core-round) · [Finalized Bull trade](https://explorer.solana.com/tx/sZeD5CXovkE7Fs6MV7uaotce4taXFT2DxT6v1saauxUuwYpnKQREdVVhwv7RtmCbwqfuMCNHSveJfVtnLMJdJ1p?cluster=devnet) · [Finalized Bear trade](https://explorer.solana.com/tx/2T1QN6GW7zsC3r1pa5oXXaxq8yR29pdpYp1QMS4X9xsVrPc6r99gc2Laj1769SQmRnBfreZffVsDXDbHQ8iVAWJG?cluster=devnet) |
 | SOL $68 settled and paid | [Complete evidence and wallet roles](#verify-the-68-payout) |
 
 ### Devnet activity on Dec 5, 2026
@@ -95,7 +101,7 @@ A scan of all six markets found **8 finalized project test buys**, with **8 test
 
 ### Verify a market without a wallet
 
-Open [Verify](https://unplug.bond/#verify) and select a market. Compare the strike, cutoff, and observation time with the rule account in Explorer. The page links the creation, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist. The [SOL $71 Core round](https://unplug.bond/#verify/9Nx8r4rJZgQ3AE27NH6CioAhqnRjzintnqKAcKpCbhRo) is awaiting its qualifying historical update.
+Open [Verify](https://unplug.bond/#verify) and select a market. Compare the strike, cutoff, and observation time with the rule account in Explorer. The page links the creation, then shows the verified price and timestamp, settlement fee payer, and a recent successful payout when those receipts exist.
 
 Other market rules and receipts are available for [SOL $100](https://unplug.bond/#verify/2kpok9omyL8Gk5JZotaBHG6UF217fBxunpooHgAk4wnL), [SOL $73](https://unplug.bond/#verify/8fnjcaD8TC6uCjidFc8b9cufMk29WBXe9hcu4peszexo), and [SOL $73.50](https://unplug.bond/#verify/5UrJxE9G4mqPTAwMmKqwCgLena5ofyzKuBwTEZWXgEb6).
 
